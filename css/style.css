@@ -1,0 +1,254 @@
+@font-face { font-family: Shrikhand; src: url(../fonts/shrikhand-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Laila; src: url(../fonts/laila-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Laila; src: url(../fonts/laila-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Laila; src: url(../fonts/laila-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --marigold: #f6b62c; --ink: #3b0a1e; --rani: #c4144f; --rose: #f27397;
+  --peacock: #0a5c5f; --deep: #06353b; --butter: #ffe9a8; --line: 2.5px solid var(--ink);
+  /* the poster palette; themes.js swaps these for the day's culprit */
+  --ground: var(--marigold); --ray: #f9c750; --text: var(--ink); --ontext: var(--butter); --fill: var(--rose); --rail: var(--peacock); --brand: var(--rani); --shadow: var(--rose);
+  --display: Shrikhand, "Cooper Black", Georgia, serif; --body: Laila, Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--peacock); color: var(--ink); font: 400 1.0625rem/1.5 var(--body); }
+h1, h2, h3, p, dl, dd, ol, ul, fieldset { margin: 0; padding: 0; }
+h1, h2, .brand { font-family: var(--display); font-weight: 400; line-height: 1.02; }
+h2 { font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.8rem); }
+h3 { font-size: 1.1875rem; line-height: 1.3; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--rani); outline-offset: 3px; }
+.sky :focus-visible { outline-color: var(--butter); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 9; background: var(--butter); padding: 8px 12px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.glyph { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.22em; flex: none; }
+
+.btn { background: var(--ink); color: var(--butter); border: var(--line); border-radius: 999px; padding: 9px 20px; font-weight: 600; }
+@media (hover: hover) { .btn:hover { background: var(--rani); } }
+.btn.plain { background: transparent; color: var(--ink); }
+@media (hover: hover) { .btn.plain:hover { background: var(--butter); } }
+.seg { display: inline-flex; border: var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { min-height: 44px; border: 0; background: transparent; padding: 8px 16px; font-weight: 600; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--butter); }
+.seg button:focus-visible { outline-offset: -4px; }
+
+/* ---- the poster: pattern spreads from the face at the top of the ladder ---- */
+.poster { position: relative; overflow: clip; background: var(--ground); color: var(--text); isolation: isolate; transition: background-color .5s; --mx: 50%; --my: 480px; }
+.backdrop { position: absolute; left: var(--mx); top: var(--my); z-index: -1; pointer-events: none; }
+.backdrop svg { position: absolute; left: 0; top: 0; overflow: visible; animation: arrive .5s; }
+.moon svg { animation: arrive .5s; }
+@keyframes arrive { from { opacity: 0; } }
+.poster .btn, .chart-bar .btn { background: var(--text); color: var(--ontext); border-color: var(--text); }
+.poster .btn.plain { background: transparent; color: var(--text); }
+@media (hover: hover) { .poster .btn:hover, .chart-bar .btn:hover { background: var(--rani); color: #fff; border-color: var(--rani); } }
+.poster .chip, .when button, .when input, .plank, .medal { color: var(--ink); }
+.poster .chip[aria-pressed=true] { color: var(--butter); border-color: var(--butter); }
+.poster :focus-visible, .chart-bar :focus-visible { outline-color: var(--text); }
+.top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; max-width: 1260px; margin: 0 auto; padding: 16px clamp(16px, 4vw, 40px) 0; }
+.brand { font-size: 1.5rem; color: var(--brand); }
+.when { display: flex; align-items: center; gap: 6px; }
+.when label { flex: 1; min-width: 0; }
+.when button, .when input { height: 44px; border: var(--line); border-radius: 999px; background: var(--butter); font-weight: 600; }
+.when button { min-width: 44px; padding: 0 14px; }
+.when input { padding: 0 14px; width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }
+.when input::-webkit-date-and-time-value { text-align: left; line-height: 39px; }
+@media (hover: hover) { .when button:hover { background: #fff6d8; } }
+.hero { max-width: 1260px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 0; display: grid; gap: 28px; }
+.verdict { min-width: 0; }
+h1 { font-size: clamp(3rem, 1.9rem + 5.5vw, 5.5rem); text-wrap: balance; color: var(--text); text-shadow: 3px 3px 0 var(--shadow); overflow-wrap: break-word; }
+.excuse { font-size: 1.25rem; line-height: 1.42; margin-top: 16px; max-width: 30em; font-weight: 600; }
+.verdict-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.symptoms { border: 0; margin-top: 28px; min-width: 0; }
+.symptoms legend, .suspects h2 { font: 700 1.1875rem/1.3 var(--body); padding: 0; margin-bottom: 10px; }
+.symptoms div { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; min-height: 42px; border: var(--line); border-radius: 999px; background: var(--butter); padding: 4px 15px; font-weight: 600; font-size: 1rem; line-height: 1.2; }
+@media (hover: hover) { .chip:hover { background: #fff6d8; } }
+.chip[aria-pressed=true] { background: var(--peacock); color: var(--butter); }
+.suspects { margin-top: 28px; max-width: 34em; }
+.suspects dl > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 7px 0; border-top: 1.5px solid color-mix(in srgb, var(--text) 40%, transparent); }
+.suspects dt { font-weight: 600; }
+
+/* ---- the ladder ---- */
+.climb { min-width: 0; max-width: 680px; width: 100%; margin: 0 auto; }
+.moon { width: min(66vw, 320px); margin: 0 auto -40px; position: relative; z-index: 1; }
+.moon svg { display: block; width: 100%; overflow: visible; }
+.ladder { list-style: none; position: relative; padding: 46px 0 64px; }
+.ladder::before, .ladder::after { content: ""; position: absolute; top: 0; bottom: -20px; width: 18px; background: var(--rail); border: var(--line); border-radius: 9px 9px 0 0; z-index: 0; }
+.ladder::before { left: 22px; }
+.ladder::after { right: 22px; }
+.rung { position: relative; z-index: 1; margin-bottom: 26px; }
+.plank { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 18px 6px 70px; text-align: left; border: var(--line); border-radius: 12px; background: var(--butter); overflow: hidden; line-height: 1.2; }
+.plank .fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--c) * 100%); background: var(--fill); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.plank > :not(.fill) { position: relative; }
+.plank .name { flex: 1; font-weight: 700; font-size: 1.125rem; text-wrap: balance; }
+.plank .pct { font-family: var(--display); font-size: 1.625rem; }
+@media (hover: hover) { .plank:hover { background: #fff6d8; } }
+.medal { position: absolute; z-index: 2; left: 3px; top: -2px; width: 62px; height: 62px; border-radius: 50%; border: var(--line); display: grid; place-items: center; pointer-events: none; }
+.medal .glyph { width: 32px; height: 32px; }
+.medal .rx { position: absolute; right: -5px; bottom: -3px; width: 25px; height: 25px; border-radius: 50%; background: var(--rani); color: #fff; font: 700 .8125rem/25px var(--body); text-align: center; }
+.under { margin: 0 40px; padding: 10px 12px 0 32px; }
+.under .why { font-weight: 600; }
+.under .meta { font-size: .9688rem; }
+.more { display: none; margin-top: 10px; }
+.rung.open .more { display: grid; gap: 8px; }
+.rung.first .plank { min-height: 80px; padding-left: 94px; }
+.rung.first .name { font-size: 1.4375rem; }
+.rung.first .pct { font-size: 2.375rem; }
+.rung.first .medal { width: 86px; height: 86px; top: -3px; }
+.rung.first .medal .glyph { width: 46px; height: 46px; }
+.rung.earth .plank .fill { background: #9cc9a3; }
+.rung.earth .medal { background: #9cc9a3; }
+.climbmore { position: relative; z-index: 1; text-align: center; margin: 0 0 26px; }
+
+@media (min-width: 940px) {
+  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding-top: 24px; }
+  .verdict { position: sticky; top: var(--stick, 20px); align-self: start; padding: 28px 0 48px; }
+  .climb { margin: 0; justify-self: end; }
+}
+@media (max-width: 939px) {
+  /* the ladder comes before the suspects on small screens */
+  .hero { display: flex; flex-direction: column; gap: 0; padding-top: 18px; }
+  .verdict { display: contents; }
+  .symptoms { margin: 20px 0 22px; }
+  .suspects { order: 2; margin: 0 -100vw; padding: 24px 100vw 48px; max-width: none; background: var(--ray); border-top: var(--line); position: relative; z-index: 2; }
+  .moon { width: min(44vw, 240px); margin-bottom: -26px; }
+}
+@media (max-width: 480px) {
+  .verdict-actions { gap: 8px; } .verdict-actions .btn { padding: 8px 14px; font-size: 1rem; }
+  .excuse { font-size: 1.125rem; margin-top: 12px; }
+  /* two rows that scroll sideways, so the ladder starts on the first screen */
+  .symptoms div { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; justify-content: start; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
+  .symptoms { margin: 16px 0 14px; }
+  .moon { width: 41vw; }
+  .seg button { padding: 8px 11px; font-size: .9375rem; }
+  .chip { white-space: nowrap; justify-content: center; font-size: .9375rem; padding: 4px 11px; min-height: 40px; }
+  .ladder::before { left: 16px; width: 14px; } .ladder::after { right: 8px; width: 14px; }
+  .medal { width: 54px; height: 54px; top: 2px; left: -4px; } .medal .glyph { width: 28px; height: 28px; }
+  .plank { padding-left: 58px; padding-right: 12px; }
+  .under { margin: 0 24px 0 34px; padding-left: 14px; padding-right: 4px; }
+  .rung.first .plank { padding-left: 78px; } .rung.first .medal { width: 74px; height: 74px; top: 3px; left: -4px; }
+  .rung.first .name { font-size: 1.25rem; } .rung.first .pct { font-size: 2rem; }
+  .suspects dl > div { grid-template-columns: 8em 1fr; }
+}
+
+/* ---- section edges: cloud scallops ---- */
+.weather, .sky, .foot { position: relative; }
+.weather::before, .sky::before { content: ""; position: absolute; left: 0; right: 0; top: -19px; height: 20px; z-index: 2; background: radial-gradient(circle at 24px 24px, var(--edge) 22px, var(--ink) 22.5px 24px, transparent 24.5px) 0 0 / 48px 20px repeat-x; }
+.weather { --edge: var(--butter); background: var(--butter); padding: 48px 0 84px; }
+.sky { --edge: var(--deep); background: var(--deep); color: var(--butter); padding: 52px 0 60px; }
+
+/* ---- mood ---- */
+.today { display: grid; gap: 20px; align-items: center; margin: 12px 0 64px; }
+#radar svg { display: block; width: 100%; max-width: 480px; margin: 0 auto; }
+#radar .lab { font: 600 14px var(--body); fill: var(--ink); }
+#radar .val { font: 700 16px var(--body); fill: var(--ink); }
+.key { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 6px 0 0; }
+.legend { text-align: center; font-size: .9688rem; }
+.legend span + span.key { margin-left: 18px; }
+#moodtext { max-width: 36em; display: grid; gap: 14px; }
+#moodtext .lead { font-size: 1.3125rem; line-height: 1.4; font-weight: 600; }
+@media (min-width: 860px) { .today { grid-template-columns: 1fr 1fr; gap: 48px; } }
+.forecast-head { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+.watch { display: grid; gap: 10px; margin: 18px 0 22px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.watch button { text-align: left; background: transparent; border: 0; border-top: var(--line); padding: 10px 0 6px; line-height: 1.35; }
+@media (hover: hover) { .watch button:hover strong { color: var(--rani); } }
+.watch strong { display: block; font-size: 1.125rem; }
+.readout { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; min-height: 3.4em; padding: 8px 0; font-size: .9688rem; position: sticky; top: 0; background: var(--butter); z-index: 3; border-bottom: 1.5px solid rgb(59 10 30 / .3); }
+.readout .day { font-weight: 700; font-size: 1.0625rem; }
+.readout .vals { display: flex; gap: 4px 16px; }
+.readout .btn { padding: 4px 14px; min-height: 40px; margin-left: auto; }
+.timeline svg { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+.timeline text { font: 600 13px var(--body); fill: var(--ink); }
+.timeline svg > text { paint-order: stroke; stroke: var(--butter); stroke-width: 4px; stroke-linejoin: round; }
+.timeline .axis { font-weight: 400; }
+.timeline .glyph-path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- sky ---- */
+.seg.dark { border-color: var(--butter); }
+.seg.dark button { color: var(--butter); }
+.seg.dark button[aria-pressed=true] { background: var(--butter); color: var(--ink); }
+.skygrid { display: grid; gap: 22px; }
+.skytext > * + * { margin-top: 20px; }
+.planets { display: flex; flex-wrap: wrap; gap: 8px; }
+.planets button { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 4px 13px 4px 9px; border-radius: 999px; border: 2px solid rgb(255 233 168 / .45); background: transparent; color: var(--butter); font-weight: 600; }
+@media (hover: hover) { .planets button:hover { border-color: var(--butter); } }
+.planets button[aria-pressed=true] { background: var(--butter); color: var(--ink); border-color: var(--butter); }
+.planets .r { position: absolute; right: -5px; top: -8px; background: var(--rani); color: #fff; border-radius: 50%; width: 21px; height: 21px; font-size: .75rem; line-height: 21px; text-align: center; }
+.skycaption { max-width: 34em; min-height: 7.5em; }
+.skykey .key.fwd { border-color: var(--butter); } .skykey .key.back { border-color: #ff5f95; margin-left: 16px; border-top-width: 5px; }
+.skystage { position: relative; min-width: 0; }
+#skycanvas { display: block; width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+#skycanvas:active { cursor: grabbing; }
+.zoom { position: absolute; right: 0; top: 0; display: grid; gap: 8px; }
+.zoom button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--butter); background: var(--deep); color: var(--butter); font-size: 1.375rem; line-height: 1; }
+.scrub { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.scrub .btn { background: var(--butter); color: var(--ink); min-width: 92px; }
+.scrub label { flex: 1; min-width: 60px; } .scrub input { width: 100%; accent-color: var(--rose); height: 44px; margin: 0; }
+.scrub output { min-width: 7.2em; text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .skygrid { grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; } }
+
+.foot { background: var(--peacock); color: var(--butter); padding: 32px 0 44px; }
+.foot p { max-width: 46em; }
+.noscript { padding: 20px; background: var(--butter); }
+
+/* ---- full chart ---- */
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; width: min(760px, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--butter); color: var(--ink); border-left: var(--line); overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(59 10 30 / .65); }
+.chart-bar { color: var(--text); position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--ground); border-bottom: var(--line); padding: 10px clamp(16px, 4vw, 32px); }
+.chart-bar h2 { font-size: 1.625rem; }
+#chart-body { padding: 18px clamp(16px, 4vw, 32px) 60px; }
+#chart-body > section { margin-top: 36px; }
+#chart-body h3 { font: 400 1.625rem/1.1 var(--display); margin-bottom: 10px; }
+#chart-body p + p { margin-top: 10px; }
+.wheel { display: block; width: 100%; max-width: 620px; margin: 8px auto; }
+.wheel .g { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wheel text { font: 600 12.5px var(--body); fill: var(--ink); }
+.place { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 12px 0; border-top: 1.5px solid rgb(59 10 30 / .3); }
+.place .coin { width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; }
+.place strong { font-size: 1.0625rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9688rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 12px 6px 0; border-top: 1.5px solid rgb(59 10 30 / .3); white-space: nowrap; }
+thead th { border: 0; }
+.tagrx { color: var(--rani); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+html:has(dialog[open]) { overflow: hidden; }
+
+/* ---- small screens: the planet map sits directly under its buttons, words after it ---- */
+@media (max-width: 899px) {
+  .skygrid { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+  .skytext { display: contents; }
+  .skytext > * + * { margin-top: 0; }
+  .skytext .seg { align-self: start; }
+  .skycaption, .skykey { order: 2; }
+  .skycaption { min-height: 0; }
+}
+@media (max-width: 480px) {
+  .top { display: block; position: relative; } .brand { line-height: 44px; margin: -6px 0 6px; }
+  #now { position: absolute; right: 16px; top: 10px; }
+  .verdict-actions { order: 2; margin: -8px 0 28px; position: relative; z-index: 2; } /* after the ladder, so its first rung is on the first screen */
+  .ladder { padding-bottom: 40px; } .ladder::before, .ladder::after { bottom: 24px; border-radius: 9px; }
+  .said { margin-bottom: -4px; }
+  .zoom { left: 0; display: flex; justify-content: space-between; pointer-events: none; } .zoom button { pointer-events: auto; }
+  .scrub { flex-wrap: wrap; } .scrub output { order: -1; width: 100%; text-align: center; font-weight: 600; }
+  .wrx { display: none; }
+  .when button { padding: 0 12px; } .when input { padding: 0 12px; }
+  .seg { display: flex; } .seg button { flex: 1; padding: 6px 4px; }
+  .skytext .seg { align-self: stretch; }
+  .planets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+  .planets button { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 0; min-height: 62px; border-radius: 14px; font-size: .875rem; line-height: 1.1; }
+  .planets .glyph { width: 24px; height: 24px; }
+  .forecast-head .seg { width: 100%; }
+  .readout { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .readout .vals { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 6px; white-space: nowrap; font-size: .875rem; }
+  #radar { margin: 0 -10px; } #radar .lab { font-size: 18px; } #radar .val { font-size: 19px; }
+  .wheel { width: calc(100% + 28px); margin: 8px -14px; } .wheel text { font-size: 16px; }
+  .scrub { gap: 10px; } .scrub .btn { min-width: 80px; padding: 9px 12px; } 
+}
+@media (max-width: 360px) { .seg button { font-size: .8125rem; } .verdict-actions .btn { padding: 8px 10px; font-size: .9375rem; } }

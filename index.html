@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blame the Sky</title>
+<meta name="description" content="Something feels off today. Find out which planet did it, and how sure we are.">
+<meta name="theme-color" content="#f6b62c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/astronomy.browser.min.js" defer></script>
+<script src="js/main.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#ladder">Skip to the ladder</a>
+
+<div class="poster">
+  <div id="backdrop" class="backdrop"></div>
+  <header class="top">
+    <p class="brand">Blame the Sky</p>
+    <div class="when" role="group" aria-label="Day being read">
+      <button type="button" id="prev" aria-label="Previous day">‹</button>
+      <label><span class="vh">Pick a day</span><input type="date" id="date"></label>
+      <button type="button" id="next" aria-label="Next day">›</button>
+      <button type="button" id="now">Today</button>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="verdict">
+      <div id="said" class="said">
+        <h1 id="headline">Asking the sky…</h1>
+        <p id="excuse" class="excuse"></p>
+      </div>
+      <div class="verdict-actions">
+        <button type="button" class="btn" id="copy">Copy this excuse</button>
+        <button type="button" class="btn plain" data-open-chart>Open the full chart</button>
+      </div>
+      <fieldset class="symptoms">
+        <legend>What feels off?</legend>
+        <div id="symptoms"></div>
+      </fieldset>
+      <section class="suspects" aria-labelledby="suspects-h">
+        <h2 id="suspects-h">The usual suspects</h2>
+        <dl id="suspects"></dl>
+      </section>
+    </div>
+
+    <section class="climb" aria-label="What to blame, most likely first">
+      <div id="moon" class="moon"></div>
+      <ol id="ladder" class="ladder"></ol>
+    </section>
+  </main>
+</div>
+
+<section class="weather" aria-labelledby="weather-h">
+  <div class="wrap">
+    <h2 id="weather-h">How people are today</h2>
+    <div class="today">
+      <div id="radar"></div>
+      <div id="moodtext"></div>
+    </div>
+
+    <div class="forecast-head">
+      <h2 id="forecast-h">The weather ahead</h2>
+      <div class="seg" id="range" role="group" aria-label="Forecast length">
+        <button type="button" data-range="month" aria-pressed="true">Month</button>
+        <button type="button" data-range="season" aria-pressed="false">Season</button>
+        <button type="button" data-range="year" aria-pressed="false">Year</button>
+      </div>
+    </div>
+    <div id="watch" class="watch"></div>
+    <div id="readout" class="readout"></div>
+    <div id="timeline" class="timeline"></div>
+  </div>
+</section>
+
+<section class="sky" aria-labelledby="sky-h">
+  <div class="wrap skygrid">
+    <div class="skytext">
+      <h2 id="sky-h">See it go backwards</h2>
+      <div class="seg dark" id="centre" role="group" aria-label="What sits in the middle">
+        <button type="button" data-centre="earth" aria-pressed="true">Earth in the middle</button>
+        <button type="button" data-centre="sun" aria-pressed="false">Sun in the middle</button>
+      </div>
+      <div id="planets" class="planets" role="group" aria-label="Planet to follow"></div>
+      <p id="skycaption" class="skycaption" aria-live="polite"></p>
+      <p class="skykey"><span class="key fwd"></span>forwards <span class="key back"></span>retrograde</p>
+    </div>
+    <div class="skystage">
+      <canvas id="skycanvas" role="img" aria-label="Map of the planets' paths"></canvas>
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+      <div class="scrub">
+        <button type="button" id="play" class="btn">Play</button>
+        <label><span class="vh">Move through time</span><input type="range" id="skytime" min="-400" max="400" step="1" value="0"></label>
+        <output id="skydate"></output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>The positions are real.</strong> They’re computed in your browser and match NASA JPL’s to within half an arcminute. <strong>The meanings are tradition.</strong> Confidence is how strongly astrologers would point at a thing, based on how exact it is and how well it fits what you picked. It isn’t evidence. If something keeps feeling wrong after the sky clears, it’s worth asking the person.</p>
+  </div>
+</footer>
+
+<dialog id="chart" aria-labelledby="chart-h">
+  <div class="chart-bar">
+    <h2 id="chart-h">The full chart</h2>
+    <button type="button" class="btn" id="chart-close">Close</button>
+  </div>
+  <div id="chart-body"></div>
+</dialog>
+<noscript><p class="noscript">This page works out planet positions in your browser, so it needs JavaScript turned on.</p></noscript>
+</body>
+</html>
