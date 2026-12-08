@@ -1,6 +1,6 @@
 // The first screen: the suspects' faces, sized by how much to blame them, and the tappable radar.
 import { MOODS, BODY } from './lore.js';
-import { GLYPH } from './glyphs.js';
+import { GLYPH, moonShade } from './glyphs.js';
 import { face } from './faces.js';
 import { themeFor } from './themes.js';
 
@@ -72,26 +72,39 @@ function pack(radii, tags, w, h) {
 }
 
 // The plain alternative to a face: the traditional symbol on a coin.
-function symbol(name, body) {
+export function symbol(name, body) {
   const dark = name === 'Eclipse', fill = dark ? '#12060b' : { Retro: '#f27397', Earth: '#9cc9a3' }[name] || BODY[name].color, ink = dark ? '#ffe9a8' : '#3b0a1e';
   return `<svg viewBox="-118 -118 236 236" aria-hidden="true"><circle r="108" fill="${fill}" stroke="${dark ? '#f5a03c' : ink}" stroke-width="${dark ? 9 : 4}"/><circle r="94" fill="none" stroke="${ink}" stroke-width="1.5" stroke-opacity=".5"/>
     <path d="${GLYPH[dark ? body : name]}" transform="translate(-62 -62) scale(5.17)" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+// The real thing: a NASA photo, with the symbol glowing over it. The Moon wears its actual phase.
+function photo(name, body, angle) {
+  const file = name === 'Eclipse' ? `eclipse-${body.toLowerCase()}` : name.toLowerCase(), r = name === 'Saturn' ? 160 : 118, d = GLYPH[name === 'Eclipse' ? body : name], s = moonShade(angle, 99.5);
+  return `<svg class="photo" viewBox="-118 -118 236 236" aria-hidden="true"><image href="img/${file}.webp" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}"/>${name === 'Moon' ? `<path d="${s.d}" transform="${s.flip}" fill="#02090d" fill-opacity=".78"/>` : ''}
+    <g class="sigil" transform="translate(-54 -54) scale(4.5)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#1a0620" stroke-opacity=".22" stroke-width="5"/><path d="${d}" stroke="#1a0620" stroke-opacity=".5" stroke-width="3"/><path d="${d}" stroke="#fff1c4" stroke-width="1.4"/></g></svg>`;
+}
+
+// A suspect's picture in whichever look is chosen: faces, symbols or photos.
+export function portrait(look, cause, weak, angle) {
+  const theme = themeFor({ ...cause, body2: null }, weak, 0);
+  return look === 'symbols' ? symbol(theme.name, cause.body) : look === 'photos' ? photo(theme.name, cause.body, angle) : face(theme, cause, angle);
 }
 
 // Size falls off faster than the percentage, so the prime suspect is obvious at a glance.
 const bulk = (conf, top) => Math.max(0.36, (conf / top) ** 1.6);
 
 // Faces are kept between updates, so they grow, shrink and slide instead of blinking.
-export function drawLineup(el, items, picked, moonAngle, symbols) {
+export function drawLineup(el, items, picked, moonAngle, style) {
   const w = el.clientWidth, perLetter = w < 360 ? 6.2 : w < 480 ? 6.8 : 7.8;
-  const spots = pack(items.map((i) => bulk(i.conf, items[0].conf)), items.map((i) => (i.label.length + 4) * perLetter + 16), w, el.clientHeight - 16);
+  const spots = pack(items.map((i) => bulk(i.conf, items[0].conf)), items.map((i) => i.label.length * perLetter + 16), w, el.clientHeight - 16);
   const old = new Map([...el.children].map((n) => [n.dataset.name, n]));
   items.forEach((it, i) => {
     let b = old.get(it.name); old.delete(it.name);
-    const look = `${symbols}${it.name}${it.cause.body}${Math.round(moonAngle)}`;
+    const look = `${style}${it.name}${it.cause.body}${Math.round(moonAngle)}`;
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mug'; b.dataset.name = it.name; b.innerHTML = '<span class="pic"></span><span class="tag"></span>'; }
-    if (b.dataset.look !== look) { b.dataset.look = look; b.firstChild.innerHTML = symbols ? symbol(it.name, it.cause.body) : face(themeFor({ ...it.cause, body2: null }, it.weak, 0), it.cause, moonAngle); }
-    b.lastChild.innerHTML = `${it.label} <b>${Math.round(it.conf * 100)}%</b>`;
+    if (b.dataset.look !== look) { b.dataset.look = look; b.firstChild.innerHTML = portrait(style, it.cause, it.weak, moonAngle); }
+    b.lastChild.innerHTML = it.label;
     b.setAttribute('aria-pressed', it.name === picked);
     const s = spots[i];
     b.style.cssText = `left:${(s.x - s.r).toFixed(1)}px;top:${(s.y - s.r + 8).toFixed(1)}px;width:${(2 * s.r).toFixed(1)}px;height:${(2 * s.r).toFixed(1)}px`;
@@ -115,7 +128,7 @@ export function drawRadar(el, v, usual, chosen) {
   const plot = el.firstElementChild, labels = [...el.querySelectorAll('.spike')];
   MOODS.forEach((m, i) => {
     const b = labels[i];
-    b.innerHTML = `${m.name}${high.includes(i) ? ` <b>${Math.round(v[i])}</b>` : ''}`;
+    b.textContent = m.name;
     b.classList.toggle('high', high.includes(i));
     b.setAttribute('aria-pressed', chosen.has(m.key));
     b.setAttribute('aria-label', `${m.name}, ${Math.round(v[i])} out of 100${usual ? `, usually ${Math.round(usual[i])}` : ''}`);

@@ -4,15 +4,15 @@ import { makeContext, causesAt, rank, mood, forecast } from './causes.js';
 import { glyph } from './glyphs.js';
 import { themeFor, applyTheme, backdrop } from './themes.js';
 import { lineup, drawLineup, drawRadar, claim } from './glance.js';
-import { Timeline } from './weather.js';
+import { Weather } from './weather.js';
 import { Sky } from './sky.js';
 import { renderChart } from './chart.js';
 import * as F from './fmt.js';
 
 const $ = (id) => document.getElementById(id), { DAY } = S;
-const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, symbols: false, picked: null, showAll: false, open: new Set(), place: null };
+const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, look: 'faces', picked: null, showAll: false, open: new Set(), place: null };
 const RUNGS = 3;
-try { state.symbols = localStorage.getItem('look') === 'symbols'; } catch { /* storage is blocked: start with faces */ }
+try { const l = localStorage.getItem('look'); if (['symbols', 'photos'].includes(l)) state.look = l; } catch { /* storage is blocked: start with faces */ }
 
 const word = (c) => (c >= 0.85 ? 'Caught red-handed' : c >= 0.65 ? 'Prime suspect' : c >= 0.45 ? 'Very suspicious' : c >= 0.25 ? 'Likely accomplice' : 'Seen in the area');
 
@@ -23,10 +23,10 @@ function eases(c) {
 }
 
 function rung(c, i) {
-  const x = c.text(), open = state.open.has(c.id), pct = Math.round(c.conf * 100);
+  const x = c.text(), open = state.open.has(c.id);
   const when = c.start && c.end && !c.momentary ? `<p><strong>When:</strong> ${F.rel(c.start, state.t)} to ${F.rel(c.end, state.t)}.</p>` : '';
   return `<li class="rung${i === 0 ? ' first' : ''}${open ? ' open' : ''}" style="--c:${c.conf.toFixed(3)}">
-    <button type="button" class="plank" aria-expanded="${open}" data-id="${c.id}"><span class="fill"></span><span class="name">${x.title}</span><span class="pct">${pct}%</span></button>
+    <button type="button" class="plank" aria-expanded="${open}" data-id="${c.id}"><span class="fill"></span><span class="name">${x.title}</span></button>
     <span class="medal" style="background:${BODY[c.body].color}">${glyph(c.body)}${c.retro ? '<span class="rx">R</span>' : ''}</span>
     <div class="under"><p class="why">${x.excuse}</p><p class="meta">${word(c.conf)}. ${eases(c)}</p>
       <div class="more"><p><strong>How people act:</strong> ${x.people}</p><p><strong>What to do:</strong> ${x.advice}</p>${when}<p><strong>In astrology terms:</strong> ${x.term}</p></div></div></li>`;
@@ -69,12 +69,12 @@ function renderGlance() {
   const { guilty, earth } = rank(state.causes, [...state.wrong]), items = lineup(guilty, earth, isWeak(guilty[0]), $('lineup').clientHeight < 115 || innerWidth < 350 ? 3 : $('lineup').clientHeight < 145 ? 4 : innerWidth < 480 ? 5 : 6);
   const it = items.find((i) => i.name === state.picked) || items[0], c = it.cause;
   say(it.weak ? OWN_IT : verdict(c));
-  $('sure').textContent = it.weak ? `${Math.round(it.conf * 100)}% likely to be something on Earth.` : `${word(c.conf)}, ${Math.round(c.conf * 100)}%. ${eases(c)}`;
+  $('sure').textContent = it.weak ? 'Probably something on Earth.' : `${word(c.conf)}. ${eases(c)}`;
   document.title = it.weak ? 'Blame the Sky' : `Blame ${c.culprit} | Blame the Sky`;
   const x = c.text();
   state.excuse = it.weak ? 'I checked. The sky is clear. This one might be on me.' : `I can’t be held responsible for ${state.live ? 'today' : F.dayLong(state.t)}. ${x.title}. ${x.excuse} ${eases(c)}`.trim();
   dress(c, it.weak);
-  drawLineup($('lineup'), items, it.name, S.moonAngle(state.t), state.symbols);
+  drawLineup($('lineup'), items, it.name, S.moonAngle(state.t), state.look);
   drawRadar($('radar'), state.mood, state.usual, state.wrong);
   $('claim').textContent = claim(state.mood);
   $('wrong-count').textContent = state.wrong.size; $('wrong-count').hidden = !state.wrong.size;
@@ -88,7 +88,7 @@ function renderLadder() {
   const shown = state.showAll ? guilty : guilty.slice(0, RUNGS), rest = guilty.length - shown.length;
   $('ladder').innerHTML = shown.map(rung).join('')
     + (rest > 0 ? `<li class="climbmore"><button type="button" class="btn" id="more">Show ${rest} more</button></li>` : '')
-    + `<li class="rung earth" style="--c:${earth.toFixed(3)}"><button type="button" class="plank" aria-expanded="${state.open.has('earth')}" data-id="earth"><span class="fill"></span><span class="name">Something on Earth</span><span class="pct">${Math.round(earth * 100)}%</span></button><span class="medal">${glyph('Earth')}</span><div class="under"><p class="why">Sleep, lunch, or a thing somebody actually said.</p><div class="more"><p>This is what’s left over if none of the top three suspects did it. Astrology rates it low. Astrology would.</p></div></div></li>`;
+    + `<li class="rung earth" style="--c:${earth.toFixed(3)}"><button type="button" class="plank" aria-expanded="${state.open.has('earth')}" data-id="earth"><span class="fill"></span><span class="name">Something on Earth</span></button><span class="medal">${glyph('Earth')}</span><div class="under"><p class="why">Sleep, lunch, or a thing somebody actually said.</p><div class="more"><p>This is what’s left over if none of the top three suspects did it. Astrology rates it low. Astrology would.</p></div></div></li>`;
   if (state.open.has('earth')) $('ladder').lastElementChild.classList.add('open');
 }
 
@@ -126,11 +126,11 @@ function aimRays() {
   p.style.setProperty('--mx', `${l.left - a.left + parseFloat(m.style.left) + r}px`); p.style.setProperty('--my', `${l.top - a.top + parseFloat(m.style.top) + r}px`);
 }
 
-const timeline = new Timeline({ el: $('timeline'), readout: $('readout'), watch: $('watch'), onPick: (t) => { go(t); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 const sky = new Sky({ canvas: $('skycanvas'), planetsEl: $('planets'), centreEl: $('centre'), slider: $('skytime'), playBtn: $('play'), dateEl: $('skydate'), caption: $('skycaption'), zin: $('zin'), zout: $('zout') });
 
 const iso = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const LO = new Date(S.MIN_YEAR + 1, 0, 1).getTime(), HI = new Date(S.MAX_YEAR - 2, 11, 31, 12).getTime();
+const weather = new Weather({ $, limits: [LO, HI], onPick: (t) => { go(t); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 
 let job = 0;
 function render() {
@@ -147,7 +147,7 @@ function render() {
     const year = forecast(t - 182 * DAY, t + 182 * DAY, 4, ctx); // the average day, for the radar
     state.usual = state.mood.map((_, i) => year.reduce((a, d) => a + d.v[i], 0) / year.length);
     drawRadar($('radar'), state.mood, state.usual, state.wrong);
-    timeline.set(t, ctx); sky.set(t);
+    weather.set(t, ctx); sky.set(t);
   }, 30);
 }
 
@@ -178,10 +178,10 @@ $('wrong-clear').onclick = () => { state.wrong.clear(); reblame(); $('wrong-clos
 $('wrong-open').onclick = () => { scrollTo(0, 0); panel.showModal(); };
 $('wrong-close').onclick = () => panel.close();
 panel.onclick = (e) => { if (e.target === panel) panel.close(); };
-const showLook = () => { for (const b of $('look').children) b.setAttribute('aria-pressed', (b.dataset.look === 'symbols') === state.symbols); };
+const showLook = () => { for (const b of $('look').children) b.setAttribute('aria-pressed', b.dataset.look === state.look); };
 $('look').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  state.symbols = b.dataset.look === 'symbols'; showLook(); renderGlance();
+  state.look = b.dataset.look; showLook(); renderGlance();
   try { localStorage.setItem('look', b.dataset.look); } catch { /* not remembered, still applied */ }
 };
 showLook();
@@ -192,12 +192,6 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(state.excuse); b.textContent = 'Copied'; } catch { prompt('Copy your excuse:', state.excuse); }
   setTimeout(() => { b.textContent = 'Copy this excuse'; }, 1800);
 };
-$('range').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  for (const x of $('range').children) x.setAttribute('aria-pressed', x === b);
-  timeline.setRange(b.dataset.range);
-};
-
 // Remember roughly where we are (to about 10 km, in this browser only) so the splash matches the light outside.
 const keepPlace = (p) => { try { localStorage.setItem('place', JSON.stringify({ lat: +p.lat.toFixed(1), lon: +p.lon.toFixed(1) })); } catch { /* the splash will guess */ } };
 // Freshen it if location is already allowed. This never asks.
@@ -225,3 +219,6 @@ Promise.race([fonts, new Promise((r) => setTimeout(r, 1000))]).then(() => {
   refit();
   requestAnimationFrame(() => { document.documentElement.classList.remove('loading'); setTimeout(() => $('splash').remove(), 500); });
 });
+
+// Keeps a copy on the device, so the home-screen app opens without a signal.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* works online only */ }));

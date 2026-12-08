@@ -1,0 +1,16 @@
+{
+  "name": "Blame the Sky",
+  "short_name": "Blame the Sky",
+  "description": "Something feels off today. Find out which planet did it, and how sure we are.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15162f",
+  "theme_color": "#15162f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

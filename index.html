@@ -2,14 +2,20 @@
 <html lang="en" class="loading">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blame the Sky</title>
 <meta name="description" content="Something feels off today. Find out which planet did it, and how sure we are.">
 <meta name="theme-color" content="#ffe9a8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blame the Sky">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="modulepreload" href="js/astro.js">
+<link rel="modulepreload" href="js/calendar.js">
 <link rel="modulepreload" href="js/causes.js">
 <link rel="modulepreload" href="js/chart.js">
 <link rel="modulepreload" href="js/chiron-data.js">
@@ -116,15 +122,25 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
   <div class="wrap">
     <div class="forecast-head">
       <h2 id="forecast-h">The weather ahead</h2>
-      <div class="seg" id="range" role="group" aria-label="Forecast length">
+      <div class="seg" id="range" role="group" aria-label="How far to look">
+        <button type="button" data-range="week" aria-pressed="false">Week</button>
         <button type="button" data-range="month" aria-pressed="true">Month</button>
         <button type="button" data-range="season" aria-pressed="false">Season</button>
         <button type="button" data-range="year" aria-pressed="false">Year</button>
       </div>
     </div>
-    <div id="watch" class="watch"></div>
+    <div class="pager">
+      <button type="button" id="back" aria-label="Earlier">‹</button>
+      <button type="button" id="ahead" aria-label="Later">›</button>
+      <h3 id="period" aria-live="polite"></h3>
+      <p id="levels" class="levels"></p>
+    </div>
     <div id="readout" class="readout"></div>
+    <div id="calendar" class="calendar"></div>
+    <div id="watch" class="watch"></div>
     <div id="timeline" class="timeline"></div>
+    <p id="chartnote" class="chartnote"></p>
+    <div id="bands" class="bands" role="group" aria-label="Bands in the chart"></div>
   </div>
 </section>
 
@@ -171,6 +187,7 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
     <div class="seg" id="look" role="group" aria-label="Show the suspects as">
       <button type="button" data-look="faces">Faces</button>
       <button type="button" data-look="symbols">Symbols</button>
+      <button type="button" data-look="photos">Planets</button>
     </div>
   </div>
 </dialog>

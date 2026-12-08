@@ -16,6 +16,10 @@ Opening `index.html` directly won't work, because browsers block JavaScript modu
 
 Push this folder to a repository, then go to Settings > Pages, choose "Deploy from a branch", and pick `main` and `/ (root)`.
 
+## Put it on an iPhone home screen
+
+Open the published page in Safari, tap Share, then "Add to Home Screen". It opens full screen and works without a signal (`manifest.webmanifest`, `sw.js`).
+
 ## Change it
 
 | File | What's in it |
@@ -25,7 +29,8 @@ Push this folder to a repository, then go to Settings > Pages, choose "Deploy fr
 | `js/astro.js` | Positions, retrogrades, phases, eclipses, aspects |
 | `js/glance.js` | The first screen: packing the faces, drawing the radar |
 | `js/themes.js`, `js/faces.js` | The poster for each culprit: colours, background pattern and face |
-| `js/weather.js`, `js/sky.js`, `js/chart.js` | Forecast, moving map, full chart |
+| `js/weather.js`, `js/calendar.js` | The weather ahead: day scores, the stacked chart, the calendar |
+| `js/sky.js`, `js/chart.js` | Moving map, full chart |
 
 `?day=2026-12-24` in the address opens a particular day. Dates run from 1952 to 2077.
 
@@ -33,6 +38,10 @@ Push this folder to a repository, then go to Settings > Pages, choose "Deploy fr
 
 Positions come from [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT), with Chiron interpolated from JPL Horizons vectors. `node tools/verify.mjs` compares them with JPL Horizons at 37 dates from 1960 to 2058. The worst error was 22 arcseconds (the Moon). The North Node and Lilith are mean points from standard formulas and aren't part of that check.
 
-Confidence percentages are not statistics. They're a tradition-weighted score: how important astrologers consider a thing, how exact it is at that moment, and how well it fits the moods tapped.
+How guilty something looks (its size, its place on the ladder, "prime suspect") is not a statistic. It's a tradition-weighted score: how important astrologers consider a thing, how exact it is at that moment, and how well it fits the moods tapped.
+
+## Pictures
+
+The planet photos in `img/` are public-domain NASA images from Wikimedia Commons, cropped and shaded: [Sun](https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg) (NASA/SDO), [Moon](https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg) (NASA/GSFC/Arizona State University), [Mercury](https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg) (NASA/JHUAPL/ASU/Carnegie Institution of Washington), [Venus](https://commons.wikimedia.org/wiki/File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608_(cropped2).jpg) (NASA/JPL-Caltech), [Earth](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) (NASA/Apollo 17), [Mars](https://commons.wikimedia.org/wiki/File:Mars_Valles_Marineris.jpeg) (NASA/USGS), [Jupiter](https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg) (NASA, ESA, A. Simon), [Saturn](https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg) (NASA/JPL/Space Science Institute), [Uranus](https://commons.wikimedia.org/wiki/File:Uranus2.jpg) (NASA/JPL-Caltech), [Neptune](https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg) (NASA) and [Pluto](https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg) (NASA/JHUAPL/SwRI/Alex Parker). The lunar eclipse is the Moon photo, tinted. The solar eclipse, the star trails and Chiron are drawn; nobody has photographed Chiron up close.
 
 Fonts: Shrikhand and Laila (SIL Open Font License).
