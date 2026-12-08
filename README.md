@@ -1,6 +1,6 @@
 # Blame the Sky
 
-[![The page on a Mercury retrograde day: "Blame Mercury", with planet faces sized by guilt and a radar of moods](share.jpg)](https://danroblewis.github.io/blame-the-sky/)
+[![The page on a Mercury retrograde day: "Blame Mercury", with planets sized by guilt and a radar of moods](share.jpg)](https://danroblewis.github.io/blame-the-sky/)
 
 **[Open it](https://danroblewis.github.io/blame-the-sky/)**
 
