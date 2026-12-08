@@ -41,6 +41,8 @@ const FILES = [
   'js/lang/pt.js',
   'js/lore.js',
   'js/main.js',
+  'js/plan.js',
+  'js/planner.js',
   'js/sky.js',
   'js/themes.js',
   'js/weather.js',

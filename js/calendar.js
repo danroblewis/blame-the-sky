@@ -20,6 +20,9 @@ export const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
 const WEEKDAYS = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + FIRST + i).getTime()); // 1 January 2023 was a Sunday
 const heads = (f) => WEEKDAYS.map((t) => `<span class="wd" aria-hidden="true">${F.cap(f(t))}</span>`).join('');
 
+export const weekdayHeads = () => heads(F.weekday);
+export const weekdayColumn = (t) => ((new Date(t).getDay() - FIRST + 7) % 7) + 1;
+
 const pic = (d) => `<span class="pic">${symbol(themeFor(d.lead, d.weak, 0).name, d.lead.body)}</span>`;
 const suspect = (d) => { const n = themeFor(d.lead, d.weak, 0).name; return L.labels[n] || L.bodies[n].name; };
 const phase = (d, halves) => {

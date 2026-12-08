@@ -130,7 +130,8 @@ const eclipse = (e) => `eclipse ${types[e.type]} ${kinds[e.kind]}`;
 const at = (time) => `${/^0?1\D/.test(time) ? 'a la' : 'a las'} ${time}`;
 const culprit = (c) => ({ eclipse: 'del eclipse', newmoon: 'de la luna nueva', fullmoon: 'de la luna llena', retrogrades: 'de todos estos retrógrados', sign: `de ${signs[c.sign]}` }[c.who] || of(c.who) + (c.with ? ` y ${the(c.with)}` : ''));
 
-const yours = ['hoy no es nada personal.', 'cae en tu signo. Esto es personal.', 'viene por tu dinero.', 'cuidado con tus mensajes.', 'le pega a tu casa y tu familia.', 'se mete en tu vida amorosa.', 'le pega a tu salud y tu rutina.', 'se mete entre tú y tu pareja.', 'desentierra deudas y finales.', 'viene por tus planes de viaje.', 'viene por tu carrera.', 'alborota a tus amistades.', 'te está quitando el sueño.'];
+const yours = ['Hoy nada va contra ti.', 'Trátate con cariño hoy.', 'Deja la compra grande para después.', 'Relee los mensajes antes de enviarlos.', 'Tenle paciencia a tu familia.', 'Deja que el amor ande raro hoy.', 'Baja el ritmo y come bien.', 'Ten paciencia con quien más quieres.', 'Deja en paz los asuntos viejos.', 'Sal con tiempo de sobra.', 'Hoy, trabajo sencillo.', 'Perdona si tus amigos te fallan.', 'Acuéstate temprano.'];
+const ups = ['', 'Y te sobra encanto.', 'El dinero te trata bien.', 'Viene una buena conversación.', 'Tu casa es tu refugio.', 'La diversión te anda buscando.', 'Las pequeñas rutinas caerán bien.', 'Alguien está de tu lado.', 'Es buen día para soltar.', 'Algo nuevo te va a alegrar.', 'Tu trabajo se está notando.', 'Tus amistades son tu alegría.', 'Esta noche sí vas a descansar.'];
 
 export default {
   locale: 'es',
@@ -144,7 +145,7 @@ export default {
     'The positions are real.': 'Las posiciones son reales.', 'They’re computed in your browser and match NASA JPL’s to within half an arcminute.': 'Se calculan en tu navegador y coinciden con las del JPL de la NASA con un margen de medio minuto de arco.', 'The meanings are tradition.': 'Los significados son tradición.',
     'Confidence is how strongly astrologers would point at a thing, based on how exact it is and how well it fits what you picked. It isn’t evidence. If something keeps feeling wrong after the sky clears, it’s worth asking the person.': 'La confianza es qué tan fuerte lo señalaría un astrólogo, según qué tan exacto es y qué tanto encaja con lo que elegiste. No es una prueba científica. Si algo se sigue sintiendo mal cuando el cielo se despeje, vale la pena preguntarle a la persona.',
     'Your sign': 'Tu signo', 'That’s me': 'Soy yo', 'Nope': 'No', 'What’s your sign?': '¿Cuál es tu signo?', 'It’s the sign the Sun was in when you were born. Born on the first or last day of one? It depends on the year and the hour. Your sign stays on this device.': 'Es el signo en el que estaba el Sol cuando naciste. ¿Naciste el primer o el último día de uno? Depende del año y de la hora. Tu signo se queda en este dispositivo.', 'No sign, just the sky': 'Sin signo, solo el cielo',
-    Done: 'Listo', 'Clear all': 'Borrar', 'Show the suspects as': 'Mostrar a los sospechosos como', Planets: 'Planetas', Faces: 'Caras', Symbols: 'Símbolos', 'The full chart': 'La carta completa', Close: 'Cerrar', Language: 'Idioma',
+    'Plan my month': 'Planear mi mes', Done: 'Listo', 'Clear all': 'Borrar', 'Show the suspects as': 'Mostrar a los sospechosos como', Planets: 'Planetas', Faces: 'Caras', Symbols: 'Símbolos', 'The full chart': 'La carta completa', Close: 'Cerrar', Language: 'Idioma',
   },
   signs, bodies, houses, cap, list,
   labels: { Eclipse: 'Eclipse', Retro: 'Retrógrados', Earth: 'Tú' },
@@ -155,6 +156,7 @@ export default {
   moods: { M: 'Percances', D: 'Retrasos', P: 'Deudas', U: 'Sorpresas', E: 'Finales', L: 'Añoranza', S: 'Tristeza', F: 'Cansancio', C: 'Confusión', X: 'Ansiedad', A: 'Enojo', V: 'Altibajos' },
   claim: (p, f) => `La gente anda ${{ L: 'suspirando por alguien', S: 'con el corazón pesado', F: 'sin pilas', C: 'sin pies ni cabeza', X: 'con los nervios de punta', A: 'con la mecha corta', V: 'en una montaña rusa' }[p] || 'bastante bien'} y ${{ M: 'todo se descompone', D: 'todo va con retraso', P: 'el dinero se escurre', U: 'nada sale según lo planeado', E: 'algo se está acabando' }[f] || 'el destino no se mete con nadie'}.`,
   score: (mood, v, usual) => `${mood}, ${v} de 100${usual === null ? '' : `, normalmente ${usual}`}`,
+  remedies: { M: '¿Todo se rompe? Ve despacio, usa la taza vieja y guarda tu trabajo.', D: '¿Nada avanza? Lleva algo de comer y un libro. No eres tú.', P: '¿El dinero se escurre? Consúltalo con la almohada.', U: '¿Se cayeron los planes? Conserva igual una cosa pequeña.', E: '¿Algo se acaba? Quédate con lo bueno. Escríbelo.', L: '¿Extrañas a alguien? Escríbele a quien siempre contesta.', S: '¿Ánimo bajo? Sal diez minutos. Eso ya cuenta como logro.', F: '¿Sin pilas? Haz una sola cosa y para. Descansar cuenta.', C: '¿Mente nublada? Anótalo y decide mañana.', X: '¿Nervios? Suelta el aire despacio y haz algo con las manos.', A: '¿Ánimos calientes? Da una vuelta antes de contestar.', V: '¿Montaña rusa? Come algo y luego ves cómo te sientes.', sleep: '¿Dormiste mal? Tareas fáciles hoy y a la cama temprano.', said: '¿Metiste la pata? Un perdón corto arregla casi todo.', ignored: '¿Te ignoran? Andan en las nubes. Pregúntales algo sencillo.', work: '¿Caos en el trabajo? Elige lo que importa y deja el resto.' },
   troubleGroups: ['Yo', 'Los demás', 'La vida'],
   troubles: { X: 'Tengo los nervios de punta', S: 'Tristeza sin motivo', F: 'No puedo con el cansancio', C: 'No puedo pensar bien', sleep: 'Dormí mal y soñé raro', said: 'Dije lo que no debía', V: 'La gente está rara', A: 'Todos están enojados', L: 'Me escribió mi ex', ignored: 'Siento que me ignoran', M: 'Todo se descompone', D: 'Nada avanza', P: 'Problemas de dinero', U: 'Se cayeron mis planes', E: 'Algo se terminó', work: 'El trabajo es un caos' },
 
@@ -246,7 +248,7 @@ export default {
     clear: 'Ya revisé. El cielo está despejado. Puede que esta sea culpa mía.',
     excuse: (day, title, excuse, eases) => `No me hago responsable de lo que pase ${day ? `el ${day}` : 'hoy'}. ${title}. ${excuse} ${eases}`.trim(),
     yourSign: 'Tu signo',
-    yours,
+    yours, ups, goodDay: (a) => `Buen día para ${list(a)}.`, planAhead: 'Planear',
     iAm: (me) => `Además, soy ${signs[me]}.`,
     guessHint: 'Elige dos o más y adivino tu signo.', guess: (s) => `Suenas a ${signs[s]}.`,
     guessRight: (s) => `${signs[s]}. Lo sabía.`, guessWrong: (s) => `¿${signs[s]}? Lo disimulas bien.`, guessKnown: (s) => `Lectura para ${signs[s]}.`,
@@ -276,6 +278,38 @@ export default {
     retrograde: (b) => `${name(b)} retrógrado`,
     day: 'Día del pronóstico', read: 'Leer este día', open: (month) => `Abrir ${month}`,
     stacked: 'Más alto es más duro. Toca una franja para verla sola.', alone: (band) => `Solo ${band.toLowerCase()}, de 0 a 100. Toca otra vez para ver todo.`, smoothed: 'Promedio de una semana.',
+  },
+
+  plan: {
+    title: 'Planear mi mes', done: 'Listo', again: 'Toca otra vez para añadir otro.', intro: 'Toca lo que tienes por delante. Toca otra vez para añadir otro.',
+    kinds: { meeting: 'Reunión importante', talk: 'Charla difícil', start: 'Empezar algo', fix: 'Arreglar cosas', solo: 'Trabajar a solas', creative: 'Crear algo', chores: 'Lavar, limpiar', shop: 'Compras grandes', cook: 'Cocinar mucho', friends: 'Ver amigos', party: 'Dar una fiesta', date: 'Cita romántica' },
+    nouns: { meeting: 'tener reuniones', talk: 'hablar de lo difícil', start: 'empezar cosas', fix: 'arreglar cosas', solo: 'trabajar a solas', creative: 'crear algo', chores: 'limpiar la casa', shop: 'ir de compras', cook: 'cocinar', friends: 'ver amigos', party: 'dar una fiesta', date: 'una cita' },
+    fits: ['Duro', 'Regular', 'Aceptable', 'Bueno', 'El mejor'], shade: (k) => `Cuanto más verde, mejor para ${k}.`, shadeAll: 'Cuanto más verde, más amable el día.',
+    hint: 'Cada cosa va al mejor día que quede. Toca un día para ver para qué sirve.',
+    count: (n) => `${n} en el plan`, full: (k) => `No quedan días para ${k}. Libera uno e inténtalo de nuevo.`,
+    why: (moon, low) => `${moon === null ? '' : `La Luna está en ${signs[moon]} y eso ayuda. `}${low.length ? `${cap(list(low))}.` : moon === null ? 'Es el mejor día que queda.' : ''}`,
+    low: { M: 'las cosas no se rompen', D: 'todo avanza', P: 'el dinero está estable', U: 'los planes aguantan', E: 'nada se desmorona', L: 'los corazones están en paz', S: 'hay buen ánimo', F: 'la gente tiene energía', C: 'las mentes están claras', X: 'los nervios están en calma', A: 'nadie anda de malas', V: 'el humor está estable' },
+    idle: (from, to) => `La Luna está vacía de curso ${from && to ? `${at(from).replace(/^a /, 'de ')} ${at(to)}` : from ? `desde ${at(from).slice(2)}` : to ? `hasta ${at(to).slice(2)}` : 'todo el día'}. ${from || to ? 'Si puedes, empieza fuera de ese rato.' : 'Tómalo con calma.'}`,
+    expect: 'Qué esperar:', tip: 'Consejo:', whyLabel: 'Por qué:', good: 'Bueno para:', easy: 'Con calma:',
+    cant: 'Ese día no puedo', can: 'Ese día sí puedo', remove: 'Quitar', here: 'Pasarlo aquí',
+    list: 'Tu plan', empty: 'Todavía nada.', typical: 'Llenar un mes típico', clear: 'Empezar de cero',
+    week: 'Los próximos siete días', moods: 'Tu semana en ánimos', moodsNote: 'Más oscuro es más fuerte. Planea alrededor de lo oscuro.', today: 'Hoy',
+    steps: ['muy bajo', 'bajo', 'medio', 'alto', 'muy alto'],
+    tips: {
+      meeting: ['Que sea corta y habla primero. Decidirán rápido.', 'Lleva números y algo de comer. Nadie tendrá prisa.', 'Lleva un orden del día, o se irán por las ramas.', 'Pregunta cómo están antes de pedir nada.'],
+      talk: ['Dilo en una frase y para. Mejor caminando.', 'Di con detalle qué quieres que cambie.', 'Háblenlo en persona. Los mensajes se multiplican.', 'Empieza por lo que te gusta de esa persona. Lleva pañuelos.'],
+      start: ['Arranca antes de terminar de preocuparte.', 'Empieza por la base aburrida. Va a durar.', 'Cuéntaselo a tres personas. Una puede ayudar.', 'Empieza en silencio. Que salga mal una semana.'],
+      fix: ['Primero, copia de seguridad. Vas a querer correr.', 'Ideal para ese arreglo tedioso que siempre aplazas.', 'Lee el manual. Hoy se entiende.', 'Busca fugas, en las tuberías y en el software.'],
+      solo: ['Pon un cronómetro y gánale.', 'El celular en un cajón. Un solo tramo largo.', 'Escribe, ordena ideas, vacía el correo. Lo profundo, otro día.', 'Audífonos, cobija y un problema difícil.'],
+      creative: ['Hazlo grande y rápido. Ya lo arreglarás.', 'Usa las manos: barro, madera, pan.', 'Escribe, o hazlo con alguien.', 'Música, poca luz y ningún plan.'],
+      chores: ['Música fuerte, veinte minutos y listo.', 'La lavada grande y ese clóset que da vergüenza.', 'Llama a alguien y dobla ropa mientras hablan.', 'Lava las sábanas. Trapea. El agua quiere ayudar.'],
+      shop: ['Lleva lista. Vas a querer el rojo.', 'Buen día para lo que dura: zapatos, ollas, un colchón.', 'Compara tres y pregúntale a alguien.', 'Come antes. No compres nada porque se veía solito.'],
+      cook: ['Chili, curry, cualquier cosa a la parrilla.', 'Verduras al horno, pan, y llena el congelador.', 'Muchas cositas: ensaladas, tacos, salsas.', 'Sopa. Una olla grande. Guarda para alguien.'],
+      friends: ['Hagan algo: boliche, una caminata, una apuesta tonta.', 'Buena comida y sillones cómodos. Nadie querrá irse.', 'Un café o un juego de mesa. Vienen a platicar.', 'Cerca del agua, o en el sofá de alguien.'],
+      party: ['Un lugar para bailar. Comida picante. Alguien dará un discurso.', 'En casa y con demasiada comida. Llegarán tarde y se irán más tarde.', 'Mezcla grupos de amigos. Bocadillos y sin lugares fijos.', 'Poca luz, buena música y una olla de algo caliente. Habrá abrazos en la cocina.'],
+      date: ['Prueben algo que a ninguno le salga bien.', 'Una cena como debe ser. Pidan postre.', 'Una librería y luego un trago. Haz preguntas raras.', 'Cocinen juntos o caminen cerca del agua.'],
+    },
+    expects: moons,
   },
 
   sky: {

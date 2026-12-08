@@ -133,8 +133,10 @@ const eclipse = (e) => `${kinds[e.kind]} ${types[e.type]} eclipse`;
 // Who the headline blames. c.who is a body, or one of the names below.
 const culprit = (c) => ({ eclipse: 'the eclipse', newmoon: 'the new moon', fullmoon: 'the full moon', retrogrades: 'all these retrogrades', sign: signs[c.sign] }[c.who] || (c.with ? `${the(c.who)} and ${the(c.with)}` : the(c.who)));
 
-// Where a thing lands, counted from the reader's own sign. The first is for days when nothing much is going on.
-const yours = ['nothing personal today.', 'it’s in your sign. This one’s personal.', 'it’s coming for your money.', 'watch your texts and group chats.', 'it’s hitting home and family.', 'it’s messing with your love life.', 'it’s hitting your health and routine.', 'it’s between you and your partner.', 'it’s digging up debts and endings.', 'it’s after your travel plans.', 'it’s coming for your career.', 'it’s stirring up your friends.', 'it’s costing you sleep.'];
+// What to do about a thing, by where it lands counted from the reader's own sign. The first is for days when nothing much is going on.
+const yours = ['Nothing’s out to get you today.', 'Be nice to yourself today.', 'Let the big purchase wait.', 'Reread texts before you send them.', 'Give your family some slack.', 'Let romance be a bit weird today.', 'Slow down and eat a real meal.', 'Go easy on whoever’s closest.', 'Leave old business alone today.', 'Leave extra time to get places.', 'Keep work simple today.', 'Let your friends be flaky.', 'Go to bed early.'];
+// And what's going well, counted the same way. Anything personal says what to do, then what's good.
+const ups = ['', 'And you’ve got charm to spare.', 'Money is being kind to you.', 'A good conversation is coming.', 'Home is your safe spot.', 'Fun is looking for you.', 'Small routines will feel great.', 'Someone’s on your side.', 'It’s a good day to let things go.', 'Something new will cheer you up.', 'Your work is getting noticed.', 'Friends are your bright spot.', 'Rest will really work tonight.'];
 const a = (s) => `${/^[AEIOU]/.test(signs[s]) ? 'an' : 'a'} ${signs[s]}`;
 
 export default {
@@ -152,6 +154,8 @@ export default {
   // p and f are the strongest mood and event, or null when there's nothing much.
   claim: (p, f) => `People are ${{ L: 'pining for someone', S: 'heavy-hearted', F: 'worn out', C: 'not making sense', X: 'on edge', A: 'short-tempered', V: 'all over the place' }[p] || 'mostly fine'}, and ${{ M: 'things keep breaking', D: 'everything is running late', P: 'money is slippery', U: 'nothing is going to plan', E: 'something is ending' }[f] || 'fate is minding its own business'}.`,
   score: (mood, v, usual) => `${mood}, ${v} out of 100${usual === null ? '' : `, usually ${usual}`}`,
+  // Tap a mood or a trouble and this says what to do about it. Two short lines on a phone.
+  remedies: { M: 'Things are breaking? Slow down, use the old mug and save your work.', D: 'Nothing’s moving? Bring a snack and a book. It’s not you.', P: 'Money’s slippery? Sleep on it. The cart will still be there.', U: 'Plans fell apart? Keep one small thing the same today.', E: 'Something’s ending? Keep the good part. Write it down.', L: 'Missing someone? Text a friend who always texts back.', S: 'Feeling low? Go outside for ten minutes. Count that as a win.', F: 'Worn out? Do one thing, then stop. Rest counts.', C: 'Foggy? Write it down and decide tomorrow.', X: 'On edge? Breathe out slowly, then do something with your hands.', A: 'Tempers up? Take a walk before you reply.', V: 'All over the place? Eat something. Then see how you feel.', sleep: 'Slept badly? Easy tasks today, and an early night.', said: 'Said the wrong thing? A short sorry fixes most of it.', ignored: 'Feeling ignored? They’re foggy, not cold. Ask them something small.', work: 'Work’s a mess? Pick the one thing that matters. Leave the rest.' },
   troubleGroups: ['Me', 'Other people', 'Life'],
   troubles: { X: 'I’m on edge', S: 'Sad for no reason', F: 'So tired', C: 'Can’t think straight', sleep: 'Bad sleep, odd dreams', said: 'I said the wrong thing', V: 'People are being weird', A: 'Everyone’s angry', L: 'My ex texted', ignored: 'I feel ignored', M: 'Everything’s breaking', D: 'Nothing is moving', P: 'Money trouble', U: 'My plans fell apart', E: 'Something ended', work: 'Work is a mess' },
 
@@ -248,7 +252,7 @@ export default {
     clear: 'I checked. The sky is clear. This one might be on me.',
     excuse: (day, title, excuse, eases) => `I can’t be held responsible for ${day || 'today'}. ${title}. ${excuse} ${eases}`.trim(),
     yourSign: 'Your sign',
-    yours,
+    yours, ups, goodDay: (a) => `Good day for ${list(a)}.`, planAhead: 'Plan ahead',
     iAm: (me) => `Also, I’m ${a(me)}.`,
     guessHint: 'Pick two or more and I’ll guess your sign.', guess: (s) => `You sound like ${a(s)}.`,
     guessRight: (s) => `${signs[s]}. Knew it.`, guessWrong: (s) => `${signs[s]}? You hide it well.`, guessKnown: (s) => `Read for ${a(s)}.`,
@@ -282,6 +286,39 @@ export default {
   },
 
   // ---- the moving map ----
+  // ---- the planner. tips go fire, earth, air, water: the kind of sign the Moon is in ----
+  plan: {
+    title: 'Plan my month', done: 'Done', again: 'Tap again to add another.', intro: 'Tap what you’ve got coming up. Tap again to add another.',
+    kinds: { meeting: 'Important meeting', talk: 'Hard conversation', start: 'Start something', fix: 'Repairs, updates', solo: 'Solo work', creative: 'Make something', chores: 'Laundry, chores', shop: 'Big shopping', cook: 'Cook a lot', friends: 'See friends', party: 'Host a party', date: 'Date night' },
+    nouns: { meeting: 'meetings', talk: 'hard conversations', start: 'starting things', fix: 'repairs', solo: 'solo work', creative: 'making things', chores: 'chores', shop: 'shopping', cook: 'cooking', friends: 'seeing friends', party: 'a party', date: 'a date' },
+    fits: ['Rough', 'Meh', 'Fine', 'Good', 'Best'], shade: (k) => `Greener days are better for ${k}.`, shadeAll: 'Greener days are gentler.',
+    hint: 'Each thing goes on the best day left. Tap any day to see what it’s good for.',
+    count: (n) => `${n} planned`, full: (k) => `No days left for ${k}. Free one up and try again.`,
+    why: (moon, low) => `${moon === null ? '' : `The Moon is in ${signs[moon]}, which helps. `}${low.length ? `${cap(list(low))}.` : moon === null ? 'It’s the best day left.' : ''}`,
+    low: { M: 'things aren’t breaking', D: 'things are moving', P: 'money is steady', U: 'plans are holding', E: 'nothing’s falling apart', L: 'hearts are settled', S: 'spirits are up', F: 'people have energy', C: 'heads are clear', X: 'nerves are calm', A: 'tempers are calm', V: 'moods are steady' },
+    idle: (from, to) => `The Moon is idle ${from && to ? `from ${from} to ${to}` : from ? `from ${from} on` : to ? `until ${to}` : 'all day'}. ${from || to ? 'Start outside that if you can.' : 'Keep it low-key.'}`,
+    expect: 'What to expect:', tip: 'Tip:', whyLabel: 'Why:', good: 'Good for:', easy: 'Go easy on:',
+    cant: 'Can’t that day', can: 'That day works after all', remove: 'Remove', here: 'Move it here',
+    list: 'Your plan', empty: 'Nothing yet.', typical: 'Fill in a typical month', clear: 'Start over',
+    week: 'The next seven days', moods: 'Your week in moods', moodsNote: 'Darker is stronger. Plan around the dark squares.', today: 'Today',
+    steps: ['very low', 'low', 'medium', 'high', 'very high'],
+    tips: {
+      meeting: ['Keep it short and go first. They’ll decide fast.', 'Bring numbers and snacks. Nobody will be rushed.', 'Have an agenda, or you’ll get nine good tangents.', 'Ask how people are before you ask for anything.'],
+      talk: ['Say it in one sentence, then stop. Walk while you talk.', 'Be specific about what you want to change.', 'Talk it through in person. Texts will multiply.', 'Start with what you like about them. Bring tissues.'],
+      start: ['Press go before you’ve finished worrying.', 'Start with the boring foundation. It’ll last.', 'Tell three people. One of them can help.', 'Begin quietly. Let it be bad for a week.'],
+      fix: ['Back up first. You’ll want to rush.', 'Great for the tedious fix you keep putting off.', 'Read the manual. Today it makes sense.', 'Check for leaks, in pipes and in software.'],
+      solo: ['Set a timer and race it.', 'Phone in a drawer. One long stretch.', 'Write, outline, clear your inbox. Skip the deep stuff.', 'Headphones, a blanket and one hard problem.'],
+      creative: ['Make it big and fast. Fix it later.', 'Use your hands: clay, wood, bread.', 'Write, or make it with a friend.', 'Music on, lights low, no plan.'],
+      chores: ['Loud music, twenty minutes, done.', 'Do the big wash and the cupboard of shame.', 'Call someone and fold while you talk.', 'Wash the sheets. Mop. Water wants to help.'],
+      shop: ['Bring a list. You’ll want the red one.', 'Good day for things that last: shoes, pans, a mattress.', 'Compare three, then ask a friend.', 'Eat first. Don’t buy anything because it looked lonely.'],
+      cook: ['Chilli, curry, anything on a grill.', 'Roast roots, bake bread, fill the freezer.', 'Lots of small things: salads, wraps, dips.', 'Soup. A big one. Make extra for someone.'],
+      friends: ['Do something: bowling, a hike, a silly bet.', 'Good food, comfy chairs. Nobody will want to leave.', 'A café or a board game. They’re here to talk.', 'Somewhere near water, or somebody’s sofa.'],
+      party: ['Somewhere with room to dance. Spicy food. Someone will make a speech.', 'At home, with far too much food. They’ll arrive late and stay later.', 'Mix your friend groups. Finger food, no seating plan.', 'Low lights, a good playlist, a pot of something warm. Expect hugs in the kitchen.'],
+      date: ['Try something neither of you is good at.', 'A proper dinner. Order dessert.', 'A bookshop, then a drink. Ask odd questions.', 'Cook together, or walk by the water.'],
+    },
+    expects: moons,
+  },
+
   sky: {
     play: 'Play', pause: 'Pause', retrograde: 'retrograde',
     back: (b, sign, from, to) => `${name(b)} is retrograde in ${signs[sign]} from ${from} to ${to}.`,

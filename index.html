@@ -38,6 +38,8 @@
 <link rel="modulepreload" href="js/lang/en.js">
 <link rel="modulepreload" href="js/lang/es.js">
 <link rel="modulepreload" href="js/lang/pt.js">
+<link rel="modulepreload" href="js/plan.js">
+<link rel="modulepreload" href="js/planner.js">
 <link rel="modulepreload" href="js/lore.js">
 <link rel="modulepreload" href="js/sky.js">
 <link rel="modulepreload" href="js/themes.js">
@@ -113,7 +115,7 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
           <h1 id="headline"></h1>
           <p id="excuse" class="excuse"></p>
           <p id="sure" class="sure"></p>
-          <p id="yours" class="yours" hidden></p>
+          <button type="button" id="yours" class="yours"></button>
         </div>
         <div class="verdict-actions">
           <button type="button" class="btn" id="copy">Copy this excuse</button>
@@ -219,6 +221,14 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
       <button type="button" data-look="symbols">Symbols</button>
     </div>
   </div>
+</dialog>
+
+<dialog id="plan" aria-labelledby="plan-h">
+  <div class="chart-bar">
+    <h2 id="plan-h">Plan my month</h2>
+    <button type="button" class="btn" id="plan-close">Done</button>
+  </div>
+  <div id="plan-body"></div>
 </dialog>
 
 <dialog id="signs" aria-labelledby="signs-h">

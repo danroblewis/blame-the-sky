@@ -8,6 +8,8 @@ For days when something feels off and you can't explain it. The page works out w
 
 Tell it your sign and the reading becomes yours: things happening in your sign, or at a tense angle to it, look guiltier, and a line says which part of your life they land on. Or pick two troubles and let it guess your sign. It runs the day for all twelve and chooses the one that should be having yours.
 
+The line under the verdict says what the day is still good for, and opens a planner. Tap what you've got coming up and each thing goes on the best day left in the next five weeks. If that day doesn't work, say so and only that one moves. The plan stays in your browser.
+
 It's plain HTML, CSS and JavaScript. There's no build step, no server, no tracking and no requests to other sites.
 
 ## Run it
@@ -37,6 +39,7 @@ Open the published page in Safari, tap Share, then "Add to Home Screen". It open
 | `js/glance.js` | The first screen: packing the faces, drawing the radar |
 | `js/themes.js`, `js/faces.js` | The poster for each culprit: colours, background pattern and face |
 | `js/weather.js`, `js/calendar.js` | The weather ahead: day scores, the stacked chart, the calendar |
+| `js/plan.js`, `js/planner.js` | The planner: what suits each kind of thing (`KINDS`), placing it, and the screen itself |
 | `js/sky.js`, `js/chart.js` | Moving map, full chart |
 
 `?day=2026-12-24` in the address opens a particular day. Dates run from 1952 to 2077.

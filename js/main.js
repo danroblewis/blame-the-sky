@@ -8,6 +8,9 @@ import { lineup, drawLineup, drawRadar, claim } from './glance.js';
 import { Weather } from './weather.js';
 import { Sky } from './sky.js';
 import { renderChart } from './chart.js';
+import { readDay, suits } from './plan.js';
+import { Planner } from './planner.js';
+import { midnight } from './calendar.js';
 import * as F from './fmt.js';
 
 translatePage();
@@ -57,9 +60,14 @@ function say([headline, excuse]) {
 // Tapping a face, a spike or a trouble changes the verdict. Hold room for the tallest one today's sky can
 // give, so nothing underneath ever moves.
 let heldWidth = 0;
-const mine = (house) => `${glyph(S.SIGNS[state.me])}<span class="unseen">${L.signs[state.me]}: </span>${F.cap(P.yours[house])}`; // what it means for the reader's sign
+// The line under the verdict: what the day is good for or, once they've told us their sign, what to do and what's going well.
+// It never leaves anyone with only the bad news. It opens the planner.
+const bright = (down) => {
+  const good = state.causes.filter((c) => c.relief && c.conf > 0.06).sort((a, b) => b.conf - a.conf).map((c) => c.at), kind = ['Venus', 'Jupiter', 'Sun'].map((b) => S.signOf(S.lon(b, state.t)));
+  return [...good, ...kind].map((s) => houseOf(s, state.me)).find((h) => h !== down);
+};
+const mine = (down) => `${state.me === null ? P.goodDay(state.good.map((k) => L.plan.nouns[k])) : `${glyph(S.SIGNS[state.me])}<span class="unseen">${L.signs[state.me]}: </span>${P.yours[down]} ${P.ups[bright(down)]}`} <u>${P.planAhead}</u>`;
 function holdRoom() {
-  $('yours').hidden = state.me === null;
   const box = $('said'), now = [$('headline').textContent, $('excuse').textContent];
   box.style.minHeight = '';
   const all = [P.ownIt, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map(verdict)];
@@ -71,7 +79,7 @@ function holdRoom() {
   const lines = [P.onEarth, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map((c) => `${word(c.conf)}. ${eases(c)}`)];
   const deepest = Math.max(...lines.map((l) => { sure.textContent = l; return sure.getBoundingClientRect().height; }));
   sure.style.minHeight = `${Math.ceil(deepest)}px`; sure.textContent = was;
-  if (state.me !== null) {
+  {
     const y = $('yours'), had = y.innerHTML;
     y.style.minHeight = '';
     const depth = Math.max(...P.yours.map((_, h) => { y.innerHTML = mine(h); return y.getBoundingClientRect().height; }));
@@ -84,7 +92,7 @@ function holdRoom() {
   if (innerWidth <= 480) {
     const past = () => document.querySelector('.feelfoot').getBoundingClientRect().bottom + scrollY - innerHeight, over = past();
     if (over > 0) line.style.height = `${Math.max(Math.min(108, line.clientHeight), line.clientHeight - Math.ceil(over))}px`;
-    if (over > 0 && past() > 0) feel.style.height = `${feel.clientHeight - Math.ceil(past())}px`; // then the radar does
+    if (over > 0 && past() > 0) feel.style.height = `${Math.max(206, feel.clientHeight - Math.ceil(past()))}px`; // then the radar does, while its labels still fit
   }
 }
 
@@ -94,14 +102,15 @@ function renderGlance() {
   const it = items.find((i) => i.name === state.picked) || items[0], c = it.cause;
   say(it.weak ? P.ownIt : verdict(c));
   $('sure').textContent = it.weak ? P.onEarth : `${word(c.conf)}. ${eases(c)}`;
-  if (state.me !== null) $('yours').innerHTML = mine(it.weak ? 0 : houseOf(c.at, state.me));
+  $('yours').innerHTML = mine(it.weak || state.me === null ? 0 : houseOf(c.at, state.me));
   document.title = it.weak ? P.brand : `${P.blame(c.culprit)} | ${P.brand}`;
   const x = c.text();
   state.excuse = it.weak ? P.clear : P.excuse(state.live ? null : F.dayLong(state.t), x.title, x.excuse, eases(c)) + (state.me === null ? '' : ` ${P.iAm(state.me)}`);
   dress(c, it.weak);
   drawLineup($('lineup'), items, it.name, S.moonAngle(state.t), state.look);
   drawRadar($('radar'), state.mood, state.usual, state.wrong);
-  $('claim').textContent = claim(state.mood);
+  const latest = [...state.wrong].at(-1);
+  $('claim').textContent = latest ? L.remedies[latest] : claim(state.mood);
   $('wrong-count').textContent = state.wrong.size; $('wrong-count').hidden = !state.wrong.size;
   for (const b of $('troubles').querySelectorAll('.chip')) b.setAttribute('aria-pressed', state.wrong.has(b.dataset.id));
   $('wrong-clear').disabled = !state.wrong.size;
@@ -165,6 +174,7 @@ function render() {
   $('date').value = iso(t); $('datetext').textContent = F.cap(F.day(t)); $('now').style.visibility = state.live ? 'hidden' : ''; // keeps its space, so the header never reflows
   state.causes = causesAt(t, state.ctx, { detail: true, me: state.me });
   state.mood = mood(t, state.ctx, state.me);
+  state.good = suits(readDay(midnight(t), state.ctx, state.me)).good;
   holdRoom(); renderGlance(); renderLadder(); renderSuspects();
   const mine = ++job;
   setTimeout(() => {
@@ -206,6 +216,11 @@ $('wrong-clear').onclick = () => { state.wrong.clear(); reblame(); $('wrong-clos
 $('wrong-open').onclick = () => { scrollTo(0, 0); state.reply = null; renderGuess(); panel.showModal(); };
 $('wrong-close').onclick = () => panel.close();
 panel.onclick = (e) => { if (e.target === panel) panel.close(); };
+const plan = $('plan'), planner = new Planner($('plan-body'));
+$('yours').onclick = () => { planner.open(state.me); plan.showModal(); plan.scrollTop = 0; };
+$('plan-close').onclick = () => plan.close();
+plan.onclick = (e) => { if (e.target === plan) plan.close(); };
+
 // Their sign: picked from the twelve, or guessed from what's going wrong.
 const signs = $('signs');
 $('zodiac').innerHTML = STARTS.map(([m, d], i) => {
