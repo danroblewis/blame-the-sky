@@ -1,6 +1,5 @@
-// The face at the top of the ladder: one for each culprit.
-import { GLYPH, moonShade } from './glyphs.js';
-import { BODY } from './lore.js';
+// A face for each culprit.
+import { moonShade } from './glyphs.js';
 
 const INK = '#3b0a1e', TAU = Math.PI * 2;
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * 360, i)).join('');
@@ -58,8 +57,8 @@ const FACES = {
     around: ring(12, (d, i) => `<path transform="rotate(${d})" fill="${i % 2 ? '#0a5c5f' : '#c4144f'}" d="M18 -90L-4 -90L-4 -82L-24 -96L-4 -110L-4 -101L18 -101Z"/>`) },
 };
 
-// theme comes from themeFor(). angle is the real Moon phase, which every version of the picture shows somewhere.
-export function face(theme, cause, angle, label) {
+// theme comes from themeFor(). angle is the real Moon phase, used to shade the Moon.
+export function face(theme, cause, angle) {
   const eclipse = theme.name === 'Eclipse', f = FACES[eclipse ? 'Moon' : theme.name], shade = (r, fill, op) => { const s = moonShade(angle, r); return `<path d="${s.d}" transform="${s.flip}" fill="${fill}" fill-opacity="${op}" stroke="none"/>`; };
   const features = `${f.under || ''}<g stroke="none" fill="${f.cheek}"><circle cx="-43" cy="20" r="13"/><circle cx="43" cy="20" r="13"/></g>
     ${both(BROW[f.brow], 'stroke-width="4.5"')}${EYE[f.eye](theme.name === 'Mars' ? INK : '#0a5c5f', f.lid || '#f6b62c')}
@@ -71,11 +70,8 @@ export function face(theme, cause, angle, label) {
     art = `${flame(26, 112, lunar ? '#8c2a1c' : '#f5a03c')}${flame(20, 98, lunar ? '#d9572e' : '#ffe9a8')}<circle r="84" fill="${lunar ? '#f5a03c' : '#fffbe9'}" stroke="none"/><circle r="80" fill="${lunar ? '#6e1d16' : '#12060b'}" stroke="none"/>
       <g stroke="${lunar ? '#e08050' : '#8a5a3a'}">${both(BROW.calm, 'stroke-width="4"')}${EYE.closed()}<path d="M-9 -27C-6 -10 -8 6 -13 18C-12 26 -4 25 0 27C4 25 12 26 13 18"/>${MOUTH.full('none')}</g>`;
   } else {
-    const disc = `<circle r="86" fill="${theme.second ? BODY[theme.second].color : f.rim}" stroke-width="2"/><circle r="80" fill="${f.disc}"/>${features}${theme.name === 'Moon' ? shade(80, '#031015', 0.8) : ''}`;
+    const disc = `<circle r="86" fill="${f.rim}" stroke-width="2"/><circle r="80" fill="${f.disc}"/>${features}${theme.name === 'Moon' ? shade(80, '#031015', 0.8) : ''}`;
     art = `<g stroke-width="2">${f.around}</g>${f.scale ? `<g transform="scale(${f.scale})">${disc}</g>` : disc}${f.over || ''}`;
   }
-  // small companions: the accomplice on the left, the real Moon on the right
-  const coin = (x, b) => `<g transform="translate(${x} 88)"><circle r="23" fill="${BODY[b].color}"/><path d="${GLYPH[b]}" transform="translate(-14 -14) scale(1.17)"/></g>`;
-  const tiny = theme.name === 'Moon' || eclipse ? '' : `<g transform="translate(96 88)"><circle r="18" fill="#fff0c2"/>${shade(18, '#06353b', 0.92)}</g>`;
-  return `<svg viewBox="-120 -116 240 232" role="img" aria-label="${label}"><g fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${art}${theme.second ? coin(-94, theme.second) : ''}${tiny}</g></svg>`;
+  return `<svg viewBox="-118 -118 236 236" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${art}</g></svg>`;
 }

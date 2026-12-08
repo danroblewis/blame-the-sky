@@ -1,6 +1,6 @@
 // Turns the sky at a given moment into a ranked list of things to blame, and into a mood vector.
 import * as S from './astro.js';
-import { MOODS, RETRO, PAIRS, MOON_PAIRS, PHASES, SIGN, BODY, SYMPTOMS, effects } from './lore.js';
+import { MOODS, RETRO, PAIRS, MOON_PAIRS, PHASES, SIGN, BODY, TROUBLES, effects } from './lore.js';
 const { DAY, HOUR, SIGNS } = S;
 
 const fxCache = new Map();
@@ -29,7 +29,7 @@ export function causesAt(t, ctx, { detail = false } = {}) {
     const dt = (t - e.t) / DAY, big = e.kind === 'total' || e.kind === 'annular' ? 1 : e.kind === 'partial' ? 0.95 : 0.88;
     const conf = 0.97 * big * Math.max(bell(dt, 4), 0.6 * bell(dt, 13));
     if (conf > 0.1) add({
-      id: 'eclipse' + e.t, kind: 'eclipse', body: e.type === 'lunar' ? 'Moon' : 'Sun', culprit: 'the eclipse', conf, fx: 'V10 X7 S5 F5 L4 M3',
+      id: 'eclipse' + e.t, kind: 'eclipse', body: e.type === 'lunar' ? 'Moon' : 'Sun', culprit: 'the eclipse', conf, fx: 'V10 X7 S5 F5 L4 M3 U8 E9',
       start: e.t - 12 * DAY, peak: e.t, end: e.t + 12 * DAY,
       text: () => ({
         title: `${e.kind[0].toUpperCase() + e.kind.slice(1)} ${e.type} eclipse in ${SIGNS[e.sign]}`,
@@ -93,7 +93,7 @@ export function causesAt(t, ctx, { detail = false } = {}) {
   }
   const majors = active.filter((r) => r.body !== 'Chiron');
   if (majors.length >= 3) add({
-    id: 'pileup', kind: 'retro', body: majors[0].body, culprit: 'all these retrogrades', retro: true, conf: [0, 0, 0, 0.36, 0.5, 0.64, 0.75, 0.82, 0.85][majors.length], fx: 'F6 C5 S3 V3 M3',
+    id: 'pileup', kind: 'retro', body: majors[0].body, culprit: 'all these retrogrades', retro: true, conf: [0, 0, 0, 0.36, 0.5, 0.64, 0.75, 0.82, 0.85][majors.length], fx: 'F6 C5 S3 V3 M3 D9',
     start: Math.max(...majors.map((r) => r.start)), peak: t, end: Math.min(...majors.map((r) => r.end)),
     text: () => ({
       title: `${NUM[majors.length][0].toUpperCase() + NUM[majors.length].slice(1)} planets are retrograde at once`,
@@ -130,7 +130,7 @@ export function causesAt(t, ctx, { detail = false } = {}) {
     advice: 'The Moon changes sign every two and a half days, so this passes soon.', term: `A ${SIGN[ms].mode} ${SIGN[ms].el} sign ruled by ${the(SIGN[ms].ruler)}.`,
   }) });
   const dec = S.declination('Moon', t), over = Math.abs(dec) - S.obliquity(t);
-  if (over > 0) add({ id: 'oob', kind: 'moon', body: 'Moon', culprit: 'the Moon', conf: 0.3 + Math.min(0.14, over * 0.025), fx: 'V8 M2 A2', text: () => ({
+  if (over > 0) add({ id: 'oob', kind: 'moon', body: 'Moon', culprit: 'the Moon', conf: 0.3 + Math.min(0.14, over * 0.025), fx: 'V8 M2 A2 U6', text: () => ({
     title: 'Moon out of bounds', excuse: 'The Moon has strayed past the Sun’s limits, and moods have followed it.',
     people: 'People do things they’d normally talk themselves out of. Emotional rules feel optional.', advice: 'Enjoy the odd behaviour. Don’t set policy by it.',
     term: `The Moon’s declination is ${Math.abs(dec).toFixed(1)}° ${dec > 0 ? 'north' : 'south'}, beyond the Sun’s maximum of ${S.obliquity(t).toFixed(1)}°.`,
@@ -140,11 +140,11 @@ export function causesAt(t, ctx, { detail = false } = {}) {
   for (const b of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) {
     const d = S.norm(S.lon(b, t)) % 30, v = Math.abs(S.speed(b, t)), s = S.signOf(S.lon(b, t));
     const slow = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].includes(b), w = slow ? 0.42 : b === 'Sun' ? 0.2 : 0.28;
-    if (d < 1) add({ id: 'in' + b, kind: 'ingress', body: b, sign: s, culprit: b === 'Sun' ? 'the Sun' : b, conf: w * (1 - d * 0.5), fx: 'V5 C3 X2', text: () => ({
+    if (d < 1) add({ id: 'in' + b, kind: 'ingress', body: b, sign: s, culprit: b === 'Sun' ? 'the Sun' : b, conf: w * (1 - d * 0.5), fx: 'V5 C3 X2 U3', text: () => ({
       title: `${b} at the first degree of ${SIGNS[s]}`, excuse: `${The(b)} has changed its clothes, and everyone is getting used to the outfit.`,
       people: `${BODY[b].rules[0].toUpperCase() + BODY[b].rules.slice(1)} now come across as ${SIGN[s].way}.`, advice: 'Give it a few days before you decide you hate it.', term: `An ingress, at ${d.toFixed(1)}° ${SIGNS[s]}, moving ${v.toFixed(2)}° a day.`,
     }) });
-    else if (d >= 29) add({ id: 'end' + b, kind: 'ingress', body: b, sign: s, culprit: b === 'Sun' ? 'the Sun' : b, conf: w * 1.05 * (0.6 + 0.4 * (d - 29)), fx: 'X6 V4 F2', text: () => ({
+    else if (d >= 29) add({ id: 'end' + b, kind: 'ingress', body: b, sign: s, culprit: b === 'Sun' ? 'the Sun' : b, conf: w * 1.05 * (0.6 + 0.4 * (d - 29)), fx: 'X6 V4 F2 E7', text: () => ({
       title: `${b} on the last degree of ${SIGNS[s]}`, excuse: 'This is the anaretic degree, where everything feels like the final hour before a deadline.',
       people: `${BODY[b].rules[0].toUpperCase() + BODY[b].rules.slice(1)} feel urgent and unfinished.`, advice: 'The urgency is borrowed. Finish one thing.', term: `The 29th, or anaretic, degree: ${d.toFixed(1)}° ${SIGNS[s]}.`,
     }) });
@@ -161,7 +161,7 @@ export function causesAt(t, ctx, { detail = false } = {}) {
   // Void of course is slow to find and lasts hours, so only the ladder looks for it.
   if (detail) {
     const v = S.voidOfCourse(t);
-    if (v.active) add({ id: 'void', kind: 'moon', body: 'Moon', culprit: 'the Moon', conf: 0.46, fx: 'C7 F4 M5', start: v.start, peak: t, end: v.end, momentary: true, text: () => ({
+    if (v.active) add({ id: 'void', kind: 'moon', body: 'Moon', culprit: 'the Moon', conf: 0.46, fx: 'C7 F4 M5 D7', start: v.start, peak: t, end: v.end, momentary: true, text: () => ({
       title: 'Moon void of course', excuse: 'The Moon is between appointments, so nothing anyone does right now will stick.',
       people: 'People drift, forget why they came in and start things that go nowhere. Meetings held now get held again.', advice: `Wait until the Moon enters ${SIGNS[v.nextSign]}.`,
       term: `The Moon has made its last major aspect in ${SIGNS[ms]}${v.by ? `, to ${the(v.by)}` : ''}, and hasn’t yet reached ${SIGNS[v.nextSign]}.`,
@@ -170,33 +170,34 @@ export function causesAt(t, ctx, { detail = false } = {}) {
   return out;
 }
 
-// How well a cause explains the symptoms someone picked: 0 (irrelevant) to 1 (perfect fit).
+// How well a cause explains the moods someone picked: 0 (irrelevant) to 1 (perfect fit).
 function fit(c, want) {
   let dot = 0, n = 0;
   want.forEach((w, i) => { dot += w * c.fx[i]; n += w; });
   return n ? dot / n : 0;
 }
 
-export const ladder = (t, ctx, symptomIds = []) => rank(causesAt(t, ctx, { detail: true }), symptomIds);
-export function rank(all, symptomIds) {
-  const want = new Array(MOODS.length).fill(0);
-  for (const id of symptomIds) fx(SYMPTOMS.find((s) => s.id === id).want).forEach((v, i) => { want[i] = Math.max(want[i], v); });
+export const ladder = (t, ctx, wrong = []) => rank(causesAt(t, ctx, { detail: true }), wrong);
+const MIXES = Object.fromEntries(TROUBLES.flatMap((g) => g.items).filter((i) => i.want).map((i) => [i.id, effects(i.want)]));
+// wrong: ids from TROUBLES, for whatever someone says is bothering them.
+export function rank(all, wrong) {
+  const want = MOODS.map((m, i) => Math.max(0, ...wrong.map((id) => (MIXES[id] ? MIXES[id][i] : id === m.key ? 1 : 0))));
   const guilty = all.filter((c) => !c.relief).map((c) => {
-    const m = symptomIds.length ? 0.4 + 1.1 * fit(c, want) : 1;
+    const m = wrong.length ? 0.4 + 1.1 * fit(c, want) : 1;
     return { ...c, conf: Math.min(0.97, c.conf * m) };
   }).sort((a, b) => b.conf - a.conf);
   const relief = all.filter((c) => c.relief).sort((a, b) => b.conf - a.conf);
   // The chance that none of the leading suspects did it.
-  const earth = Math.max(0.03, guilty.slice(0, 5).reduce((p, c) => p * (1 - c.conf), 1));
+  const earth = Math.max(0.03, guilty.slice(0, 3).reduce((p, c) => p * (1 - c.conf), 1));
   return { guilty, relief, earth };
 }
 
 // The mood vector: each dimension 0..100.
-const SCALE = [0.6, 0.8, 0.72, 0.76, 0.76, 0.68, 0.88, 0.95];
+const SCALE = { M: 0.95, D: 0.8, P: 0.9, U: 0.9, E: 0.8, L: 0.88, S: 0.76, F: 0.68, C: 0.76, X: 0.72, A: 0.8, V: 0.6 };
 export function mood(t, ctx) {
   const raw = new Array(MOODS.length).fill(0);
   for (const c of causesAt(t, ctx)) c.fx.forEach((v, i) => { raw[i] += v * c.conf * (c.relief ? -0.6 : 1); });
-  return raw.map((r, i) => 100 * (1 - Math.exp(-Math.max(0, r) * SCALE[i])));
+  return raw.map((r, i) => 100 * (1 - Math.exp(-Math.max(0, r) * SCALE[MOODS[i].key])));
 }
 
 // Mood for each step in a stretch of time.

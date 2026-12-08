@@ -26,6 +26,7 @@ export const GLYPH = {
   Chiron: O(12, 18, 3.6) + 'M12 14.4V2M17 3l-5 5.2 5 5',
   'North Node': O(6.2, 18, 2.5) + O(17.8, 18, 2.5) + 'M7.8 16C2.5 10.5 5 4 12 4s9.5 6.5 4.2 12',
   Lilith: 'M15 2.5a6.3 6.3 0 1 0 0 11.6c-2.7-1-4-3.3-4-5.8s1.3-4.8 4-5.8zM11.5 14.5v8M8 19h7',
+  Retro: 'M6 20V4h6.5a4.5 4.5 0 0 1 0 9H6M11.5 13l8 8.5M19.5 14l-8 7.5',
   Earth: O(12, 12, 8.5) + 'M3.5 12h17M12 3.5v17',
 };
 export const glyph = (name, cls = '') => `<svg class="glyph ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPH[name]}"/></svg>`;

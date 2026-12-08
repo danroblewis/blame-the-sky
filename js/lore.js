@@ -1,34 +1,35 @@
 // What it all supposedly means. Pure content: no astronomy and no scoring in here.
 // Effects are written as compact strings: "V7 A4" = volatility 0.7, anger 0.4.
 
+// Drawn clockwise on the radar from the top. claim finishes "People are ..., and ...".
 export const MOODS = [
-  { key: 'V', name: 'Volatility', high: 'people swing from fine to not fine without warning' },
-  { key: 'A', name: 'Anger', high: 'tempers are short and small slights land hard' },
-  { key: 'X', name: 'Anxiety', high: 'there is dread around with nothing obvious attached to it' },
-  { key: 'S', name: 'Sadness', high: 'things feel heavier and lonelier than they should' },
-  { key: 'C', name: 'Confusion', high: 'signals get crossed and nobody heard what you said' },
-  { key: 'F', name: 'Fatigue', high: 'everyone is running on less than they admit' },
-  { key: 'L', name: 'Longing', high: 'old flames, old friends and old wants come back up' },
-  { key: 'M', name: 'Mishaps', high: 'devices, plans and travel fail in annoying ways' },
+  { key: 'M', name: 'Mishaps', group: 'fate', claim: 'things keep breaking' },
+  { key: 'D', name: 'Delays', group: 'fate', claim: 'everything is running late' },
+  { key: 'P', name: 'Money woes', group: 'fate', claim: 'money is slippery' },
+  { key: 'U', name: 'Surprises', group: 'fate', claim: 'nothing is going to plan' },
+  { key: 'E', name: 'Endings', group: 'fate', claim: 'something is ending' },
+  { key: 'L', name: 'Longing', group: 'people', claim: 'pining for someone' },
+  { key: 'S', name: 'Sadness', group: 'people', claim: 'heavy-hearted' },
+  { key: 'F', name: 'Fatigue', group: 'people', claim: 'worn out' },
+  { key: 'C', name: 'Confusion', group: 'people', claim: 'not making sense' },
+  { key: 'X', name: 'Anxiety', group: 'people', claim: 'on edge' },
+  { key: 'A', name: 'Anger', group: 'people', claim: 'short-tempered' },
+  { key: 'V', name: 'Mood swings', group: 'people', claim: 'all over the place' },
+];
+
+// The side panel. An id that is a mood key is the same thing as that spike on the radar;
+// the others are mixtures, spelled out in want.
+export const TROUBLES = [
+  { title: 'Me', items: [{ id: 'X', label: 'I’m on edge' }, { id: 'S', label: 'Sad for no reason' }, { id: 'F', label: 'So tired' }, { id: 'C', label: 'Can’t think straight' }, { id: 'sleep', label: 'Bad sleep, odd dreams', want: 'F6 V5 X5 C3' }, { id: 'said', label: 'I said the wrong thing', want: 'C7 V4 A3' }] },
+  { title: 'Other people', items: [{ id: 'V', label: 'People are being weird' }, { id: 'A', label: 'Everyone’s angry' }, { id: 'L', label: 'My ex texted' }, { id: 'ignored', label: 'I feel ignored', want: 'S7 L6 C4' }] },
+  { title: 'Life', items: [{ id: 'M', label: 'Everything’s breaking' }, { id: 'D', label: 'Nothing is moving' }, { id: 'P', label: 'Money trouble' }, { id: 'U', label: 'My plans fell apart' }, { id: 'E', label: 'Something ended' }, { id: 'work', label: 'Work is a mess', want: 'D7 M6 X5' }] },
 ];
 
 export function effects(str) {
   const v = new Array(MOODS.length).fill(0);
-  for (const part of str.split(' ')) if (part) v[MOODS.findIndex((m) => m.key === part[0])] = +part.slice(1) / 10;
+  for (const part of str.split(' ')) if (part) { const i = MOODS.findIndex((m) => m.key === part[0]); v[i] = Math.max(v[i], +part.slice(1) / 10); }
   return v;
 }
-
-export const SYMPTOMS = [
-  { id: 'weird', label: 'People are being weird', want: 'V9 C8' },
-  { id: 'edge', label: 'I’m on edge', want: 'X10' },
-  { id: 'angry', label: 'Everyone’s angry', want: 'A10' },
-  { id: 'sad', label: 'Sad for no reason', want: 'S10' },
-  { id: 'fog', label: 'Can’t think straight', want: 'C10' },
-  { id: 'tired', label: 'So tired', want: 'F10' },
-  { id: 'sleep', label: 'Bad sleep, odd dreams', want: 'F6 V5 X5 C3' },
-  { id: 'broken', label: 'Everything’s breaking', want: 'M10' },
-  { id: 'ex', label: 'My ex texted', want: 'L10' },
-];
 
 export const BODY = {
   Sun: { feel: 'Pride is', rules: 'identity and vitality', noun: 'ego', gift: 'confidence', color: '#ffd23f' },
@@ -83,14 +84,14 @@ export function dignity(body, s) {
 
 // Retrogrades. w = weight mid-retrograde, station = weight on the day it turns.
 export const RETRO = {
-  Mercury: { w: 0.78, station: 0.94, days: 3, fx: 'C9 M9 L4 X4', excuse: 'Messages go astray, devices sulk, and people from your past find your number.', people: 'People misread tone, forget what they agreed to and reply to the wrong thread. Exes and old friends resurface. Contracts, bookings and software updates are where it bites.', advice: 'Reread before sending. Back things up. Don’t treat a strange message as someone’s final position.' },
-  Venus: { w: 0.66, station: 0.86, days: 5, fx: 'L9 S6 V4 C2', excuse: 'Love and money are both under review, whether or not anyone asked for one.', people: 'People question relationships that were fine last month. Affection cools or returns from an unexpected direction. Purchases and haircuts get regretted.', advice: 'Let people be odd about love for a while. Postpone the drastic haircut.' },
-  Mars: { w: 0.64, station: 0.88, days: 6, fx: 'A8 F8 V3 M3', excuse: 'Drive is running in reverse, so anger leaks out sideways.', people: 'People simmer instead of saying what’s wrong, then blow up over a dish. Motivation disappears. Old arguments restart from where they stopped.', advice: 'Don’t start a fight you want to win. Finish something old instead.' },
-  Jupiter: { w: 0.22, station: 0.5, days: 6, fx: 'S3 C3 X2 F2', excuse: 'Luck has stepped out, and growth has turned inward.', people: 'People lose faith in plans they were evangelical about. Optimism takes more effort than usual.', advice: 'Doubt is allowed this week. Wait before you abandon the plan.' },
-  Saturn: { w: 0.27, station: 0.63, days: 7, fx: 'S7 F6 X6', excuse: 'Every obligation weighs double while Saturn stands still.', people: 'People feel judged, behind and responsible for everything. Authority figures are colder. Old duties come back asking to be finished properly.', advice: 'Do one overdue thing. The guilt belongs to Saturn, and so does the deadline.' },
-  Uranus: { w: 0.2, station: 0.56, days: 6, fx: 'V8 M6 X4', excuse: 'The planet of sudden changes is standing still, and everyone can feel the static.', people: 'People make abrupt announcements. Technology behaves as if it has opinions. Restlessness has no target.', advice: 'Leave slack in the schedule. Don’t quit anything before lunch.' },
-  Neptune: { w: 0.21, station: 0.55, days: 7, fx: 'C8 F6 S4 L3', excuse: 'The fog is thick, and some of it is coming from inside the house.', people: 'People are vague, tired and oddly tearful. Dreams are vivid. Someone may finally see through a story they were telling themselves.', advice: 'Don’t sign anything you only half understand. Go to bed early.' },
-  Pluto: { w: 0.2, station: 0.54, days: 7, fx: 'X6 A4 V4 L3', excuse: 'Something buried is being dug up, probably by someone who won’t say so.', people: 'Control issues show. People go quiet and strategic, or obsess over one thing.', advice: 'Don’t get drawn into a power struggle about something small.' },
+  Mercury: { w: 0.78, station: 0.94, days: 3, fx: 'D8 C9 M9 L4 X4', excuse: 'Messages go astray, devices sulk, and people from your past find your number.', people: 'People misread tone, forget what they agreed to and reply to the wrong thread. Exes and old friends resurface. Contracts, bookings and software updates are where it bites.', advice: 'Reread before sending. Back things up. Don’t treat a strange message as someone’s final position.' },
+  Venus: { w: 0.66, station: 0.86, days: 5, fx: 'P8 E3 L9 S6 V4 C2', excuse: 'Love and money are both under review, whether or not anyone asked for one.', people: 'People question relationships that were fine last month. Affection cools or returns from an unexpected direction. Purchases and haircuts get regretted.', advice: 'Let people be odd about love for a while. Postpone the drastic haircut.' },
+  Mars: { w: 0.64, station: 0.88, days: 6, fx: 'D6 A8 F8 V3 M3', excuse: 'Drive is running in reverse, so anger leaks out sideways.', people: 'People simmer instead of saying what’s wrong, then blow up over a dish. Motivation disappears. Old arguments restart from where they stopped.', advice: 'Don’t start a fight you want to win. Finish something old instead.' },
+  Jupiter: { w: 0.22, station: 0.5, days: 6, fx: 'P7 S3 C3 X2 F2', excuse: 'Luck has stepped out, and growth has turned inward.', people: 'People lose faith in plans they were evangelical about. Optimism takes more effort than usual.', advice: 'Doubt is allowed this week. Wait before you abandon the plan.' },
+  Saturn: { w: 0.27, station: 0.63, days: 7, fx: 'D8 E4 S7 F6 X6', excuse: 'Every obligation weighs double while Saturn stands still.', people: 'People feel judged, behind and responsible for everything. Authority figures are colder. Old duties come back asking to be finished properly.', advice: 'Do one overdue thing. The guilt belongs to Saturn, and so does the deadline.' },
+  Uranus: { w: 0.2, station: 0.56, days: 6, fx: 'U9 V8 M6 X4', excuse: 'The planet of sudden changes is standing still, and everyone can feel the static.', people: 'People make abrupt announcements. Technology behaves as if it has opinions. Restlessness has no target.', advice: 'Leave slack in the schedule. Don’t quit anything before lunch.' },
+  Neptune: { w: 0.21, station: 0.55, days: 7, fx: 'P5 D3 C8 F6 S4 L3', excuse: 'The fog is thick, and some of it is coming from inside the house.', people: 'People are vague, tired and oddly tearful. Dreams are vivid. Someone may finally see through a story they were telling themselves.', advice: 'Don’t sign anything you only half understand. Go to bed early.' },
+  Pluto: { w: 0.2, station: 0.54, days: 7, fx: 'E9 P3 X6 A4 V4 L3', excuse: 'Something buried is being dug up, probably by someone who won’t say so.', people: 'Control issues show. People go quiet and strategic, or obsess over one thing.', advice: 'Don’t get drawn into a power struggle about something small.' },
   Chiron: { w: 0.17, station: 0.42, days: 6, fx: 'S7 X3 L4', excuse: 'An old sore spot is tender again, yours or theirs.', people: 'People overreact to something small because it lands on something old.', advice: 'If the reaction is bigger than the cause, the cause is older.' },
 };
 
@@ -146,11 +147,16 @@ export const MOON_PAIRS = {
 };
 
 export const PHASES = [
-  { w: 0.8, fx: 'F8 S5 X4 C3', title: 'New moon', excuse: 'The Moon has gone dark and taken everyone’s energy with it.', people: 'People are flat, inward and hard to reach. It’s the low tide of the month: tiredness and doubt are normal, and so is wanting to be alone.', advice: 'Rest. Start something small and tell no one.' },
-  { w: 0.44, fx: 'A5 X5 V3', title: 'First quarter moon', excuse: 'The half moon is picking fights with everyone’s plans.', people: 'What felt easy last week now meets resistance. People are impatient and force decisions.', advice: 'Fix the obstacle, not the person standing near it.' },
-  { w: 0.95, fx: 'V10 X6 L5 F4 A4 S3', title: 'Full moon', excuse: 'It’s a full moon. Nobody is themselves.', people: 'Feelings peak and spill. People sleep badly, overshare, cry, propose and break up. Whatever was simmering is now visible to everyone.', advice: 'Believe about half of what you hear. Decide in three days.' },
-  { w: 0.42, fx: 'F5 S4 A3', title: 'Last quarter moon', excuse: 'The Moon is clearing out its cupboards, and so is everyone else.', people: 'People are done with things. Expect resignations, quiet resentment and late-night tidying.', advice: 'Let something go before it’s taken from you.' },
+  { w: 0.8, fx: 'E4 F8 S5 X4 C3', title: 'New moon', excuse: 'The Moon has gone dark and taken everyone’s energy with it.', people: 'People are flat, inward and hard to reach. It’s the low tide of the month: tiredness and doubt are normal, and so is wanting to be alone.', advice: 'Rest. Start something small and tell no one.' },
+  { w: 0.44, fx: 'D5 A5 X5 V3', title: 'First quarter moon', excuse: 'The half moon is picking fights with everyone’s plans.', people: 'What felt easy last week now meets resistance. People are impatient and force decisions.', advice: 'Fix the obstacle, not the person standing near it.' },
+  { w: 0.95, fx: 'U5 E3 V10 X6 L5 F4 A4 S3', title: 'Full moon', excuse: 'It’s a full moon. Nobody is themselves.', people: 'Feelings peak and spill. People sleep badly, overshare, cry, propose and break up. Whatever was simmering is now visible to everyone.', advice: 'Believe about half of what you hear. Decide in three days.' },
+  { w: 0.42, fx: 'E8 F5 S4 A3', title: 'Last quarter moon', excuse: 'The Moon is clearing out its cupboards, and so is everyone else.', people: 'People are done with things. Expect resignations, quiet resentment and late-night tidying.', advice: 'Let something go before it’s taken from you.' },
 ];
 
 // What each house covers, first to twelfth.
 export const HOUSES = ['self and first impressions', 'money and possessions', 'siblings, neighbours and messages', 'home and family', 'romance, play and children', 'work, health and routine', 'partners and open enemies', 'debts, intimacy and endings', 'travel, study and belief', 'career and reputation', 'friends and groups', 'secrets, sleep and solitude'];
+
+// What each planet does to events, as opposed to people. Aspects pick this up from both planets.
+const FATE = { Mercury: 'D5', Venus: 'P6', Jupiter: 'P5', Saturn: 'D8 E3', Uranus: 'U9', Neptune: 'P4 D3', Pluto: 'E8 P3' };
+for (const [pair, p] of Object.entries(PAIRS)) p[1] = [p[1], ...pair.split(' ').map((b) => FATE[b] || '')].join(' ');
+for (const [b, p] of Object.entries(MOON_PAIRS)) p[1] = `${p[1]} ${FATE[b] || ''}`;

@@ -36,17 +36,15 @@ button { cursor: pointer; }
 .seg button[aria-pressed=true] { background: var(--ink); color: var(--butter); }
 .seg button:focus-visible { outline-offset: -4px; }
 
-/* ---- the poster: pattern spreads from the face at the top of the ladder ---- */
+/* ---- the poster: pattern spreads from the face being blamed ---- */
 .poster { position: relative; overflow: clip; background: var(--ground); color: var(--text); isolation: isolate; transition: background-color .5s; --mx: 50%; --my: 480px; }
 .backdrop { position: absolute; left: var(--mx); top: var(--my); z-index: -1; pointer-events: none; }
 .backdrop svg { position: absolute; left: 0; top: 0; overflow: visible; animation: arrive .5s; }
-.moon svg { animation: arrive .5s; }
 @keyframes arrive { from { opacity: 0; } }
 .poster .btn, .chart-bar .btn { background: var(--text); color: var(--ontext); border-color: var(--text); }
 .poster .btn.plain { background: transparent; color: var(--text); }
 @media (hover: hover) { .poster .btn:hover, .chart-bar .btn:hover { background: var(--rani); color: #fff; border-color: var(--rani); } }
-.poster .chip, .when button, .when input, .plank, .medal { color: var(--ink); }
-.poster .chip[aria-pressed=true] { color: var(--butter); border-color: var(--butter); }
+.when button, .when input, .plank, .medal { color: var(--ink); }
 .poster :focus-visible, .chart-bar :focus-visible { outline-color: var(--text); }
 .top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; max-width: 1260px; margin: 0 auto; padding: 16px clamp(16px, 4vw, 40px) 0; }
 .brand { font-size: 1.5rem; color: var(--brand); }
@@ -57,25 +55,49 @@ button { cursor: pointer; }
 .when input { padding: 0 14px; width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }
 .when input::-webkit-date-and-time-value { text-align: left; line-height: 39px; }
 @media (hover: hover) { .when button:hover { background: #fff6d8; } }
-.hero { max-width: 1260px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 0; display: grid; gap: 28px; }
-.verdict { min-width: 0; }
-h1 { font-size: clamp(3rem, 1.9rem + 5.5vw, 5.5rem); text-wrap: balance; color: var(--text); text-shadow: 3px 3px 0 var(--shadow); overflow-wrap: break-word; }
-.excuse { font-size: 1.25rem; line-height: 1.42; margin-top: 16px; max-width: 30em; font-weight: 600; }
-.verdict-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.symptoms { border: 0; margin-top: 28px; min-width: 0; }
-.symptoms legend, .suspects h2 { font: 700 1.1875rem/1.3 var(--body); padding: 0; margin-bottom: 10px; }
-.symptoms div { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; align-items: center; min-height: 42px; border: var(--line); border-radius: 999px; background: var(--butter); padding: 4px 15px; font-weight: 600; font-size: 1rem; line-height: 1.2; }
-@media (hover: hover) { .chip:hover { background: #fff6d8; } }
-.chip[aria-pressed=true] { background: var(--peacock); color: var(--butter); }
-.suspects { margin-top: 28px; max-width: 34em; }
+
+/* ---- the first screen: the whole answer, no scrolling ---- */
+main { max-width: 1260px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.glance { display: grid; grid-template: "said feel" auto "line feel" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 14px 40px; height: calc(100svh - 72px); min-height: 590px; max-height: 860px; padding: 18px 0 30px; }
+.verdict { grid-area: said; min-width: 0; }
+h1 { font-size: clamp(2.6rem, 1.6rem + 4vw, 4.75rem); text-wrap: balance; color: var(--text); text-shadow: 3px 3px 0 var(--shadow); overflow-wrap: break-word; }
+.excuse { font-size: 1.25rem; line-height: 1.35; margin-top: 12px; max-width: 30em; font-weight: 600; }
+.sure { margin-top: 4px; }
+.verdict-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.lineup { grid-area: line; position: relative; min-width: 0; min-height: 0; }
+.mug { position: absolute; padding: 0; border: 0; background: none; border-radius: 50%; transition: left .45s, top .45s, width .45s, height .45s; }
+.mug .pic, .mug svg { display: block; width: 100%; height: 100%; overflow: visible; animation: arrive .4s; }
+.mug .tag { position: absolute; z-index: 2; transform: translate(-50%, -50%); white-space: nowrap; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--butter); color: var(--ink); font-weight: 600; font-size: .9375rem; line-height: 1.35; }
+.mug[aria-pressed=true] .tag { background: var(--rani); color: #fff; }
+@media (hover: hover) { .mug:hover .tag { background: #fff; color: var(--ink); } }
+.feel { grid-area: feel; justify-content: center; display: flex; flex-direction: column; min-width: 0; min-height: 0; text-align: center; }
+.claim { font-weight: 700; font-size: 1.375rem; line-height: 1.25; text-wrap: balance; }
+.radar { position: relative; flex: 1; min-height: 0; max-height: 500px; }
+.datetext { display: none; }
+.radar .plot { position: absolute; inset: 0; }
+.radar .plate { fill: var(--butter); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.radar .ring { fill: none; stroke: var(--ink); stroke-opacity: .18; }
+.radar .shape { fill: #f27397; fill-opacity: .8; stroke: var(--rani); stroke-width: 2.5; stroke-linejoin: round; }
+.radar .usual { fill: none; stroke: var(--peacock); stroke-width: 2.5; stroke-linejoin: round; animation: arrive .4s; }
+.radar .dot { fill: var(--rani); stroke: var(--butter); stroke-width: 2; }
+.spike { position: absolute; transform: translateY(-50%); border: 2px solid transparent; border-radius: 999px; background: none; padding: 5px 8px; color: var(--text); font-size: 1.0625rem; line-height: 1.2; white-space: nowrap; }
+.spike.high { font-weight: 700; font-size: 1.25rem; }
+.spike[aria-pressed=true] { background: var(--peacock); color: var(--butter); border-color: var(--butter); }
+@media (hover: hover) { .spike:hover { border-color: currentColor; } }
+
+.feelfoot { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.usualkey { display: inline-flex; align-items: center; gap: 8px; }
+.usualkey::before { content: ""; width: 26px; height: 4px; box-sizing: content-box; border: 3px solid var(--butter); border-radius: 5px; background: var(--peacock); }
+#wrong-open { position: relative; }
+.count { position: absolute; right: -8px; top: -10px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--rani); color: #fff; font-size: .875rem; line-height: 26px; }
+
+.evidence { display: grid; gap: 24px; padding: 20px 0 0; }
+.evidence h2 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem); margin-bottom: 14px; }
 .suspects dl > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 7px 0; border-top: 1.5px solid color-mix(in srgb, var(--text) 40%, transparent); }
 .suspects dt { font-weight: 600; }
 
 /* ---- the ladder ---- */
 .climb { min-width: 0; max-width: 680px; width: 100%; margin: 0 auto; }
-.moon { width: min(66vw, 320px); margin: 0 auto -40px; position: relative; z-index: 1; }
-.moon svg { display: block; width: 100%; overflow: visible; }
 .ladder { list-style: none; position: relative; padding: 46px 0 64px; }
 .ladder::before, .ladder::after { content: ""; position: absolute; top: 0; bottom: -20px; width: 18px; background: var(--rail); border: var(--line); border-radius: 9px 9px 0 0; z-index: 0; }
 .ladder::before { left: 22px; }
@@ -104,28 +126,24 @@ h1 { font-size: clamp(3rem, 1.9rem + 5.5vw, 5.5rem); text-wrap: balance; color: 
 .rung.earth .medal { background: #9cc9a3; }
 .climbmore { position: relative; z-index: 1; text-align: center; margin: 0 0 26px; }
 
-@media (min-width: 940px) {
-  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding-top: 24px; }
-  .verdict { position: sticky; top: var(--stick, 20px); align-self: start; padding: 28px 0 48px; }
-  .climb { margin: 0; justify-self: end; }
-}
-@media (max-width: 939px) {
-  /* the ladder comes before the suspects on small screens */
-  .hero { display: flex; flex-direction: column; gap: 0; padding-top: 18px; }
+@media (min-width: 900px) { .evidence { grid-template-columns: 5fr 6fr; gap: 56px; } }
+@media (min-width: 900px) and (max-width: 1120px) { .spike { font-size: .9375rem; padding: 4px 5px; } .spike.high { font-size: 1.0625rem; } .glance { column-gap: 20px; } }
+@media (max-width: 899px) {
+  .glance { display: flex; flex-direction: column; gap: 8px; height: auto; max-height: none; min-height: 0; padding: 6px 0 24px; }
   .verdict { display: contents; }
-  .symptoms { margin: 20px 0 22px; }
-  .suspects { order: 2; margin: 0 -100vw; padding: 24px 100vw 48px; max-width: none; background: var(--ray); border-top: var(--line); position: relative; z-index: 2; }
-  .moon { width: min(44vw, 240px); margin-bottom: -26px; }
+  .lineup { flex: none; height: clamp(140px, 100svh - var(--rest, 620px), 340px); }
+  .feel { flex: none; height: 380px; margin: 0 -12px; }
+  .verdict-actions { order: 3; justify-content: center; margin-top: 8px; }
 }
 @media (max-width: 480px) {
-  .verdict-actions { gap: 8px; } .verdict-actions .btn { padding: 8px 14px; font-size: 1rem; }
-  .excuse { font-size: 1.125rem; margin-top: 12px; }
-  /* two rows that scroll sideways, so the ladder starts on the first screen */
-  .symptoms div { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; justify-content: start; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
-  .symptoms { margin: 16px 0 14px; }
-  .moon { width: 41vw; }
+  .glance { --rest: 520px; } .feel { height: 268px; } .feelfoot { gap: 14px; font-size: .9375rem; } #wrong-open { padding: 5px 16px; font-size: .9375rem; }
+  h1 { font-size: 2.375rem; }
+  .excuse { font-size: 1.0625rem; line-height: 1.3; margin-top: 6px; } .sure { font-size: .9375rem; margin-top: 2px; }
+  .claim { font-size: 1rem; }
+  .spike { font-size: .9375rem; padding: 3px 5px; } .spike.high { font-size: 1rem; }
+  .mug .tag { font-size: .8125rem; padding: 1px 7px; }
+  .verdict-actions .btn { padding: 8px 14px; font-size: 1rem; }
   .seg button { padding: 8px 11px; font-size: .9375rem; }
-  .chip { white-space: nowrap; justify-content: center; font-size: .9375rem; padding: 4px 11px; min-height: 40px; }
   .ladder::before { left: 16px; width: 14px; } .ladder::after { right: 8px; width: 14px; }
   .medal { width: 54px; height: 54px; top: 2px; left: -4px; } .medal .glyph { width: 28px; height: 28px; }
   .plank { padding-left: 58px; padding-right: 12px; }
@@ -141,17 +159,10 @@ h1 { font-size: clamp(3rem, 1.9rem + 5.5vw, 5.5rem); text-wrap: balance; color: 
 .weather { --edge: var(--butter); background: var(--butter); padding: 48px 0 84px; }
 .sky { --edge: var(--deep); background: var(--deep); color: var(--butter); padding: 52px 0 60px; }
 
-/* ---- mood ---- */
-.today { display: grid; gap: 20px; align-items: center; margin: 12px 0 64px; }
-#radar svg { display: block; width: 100%; max-width: 480px; margin: 0 auto; }
-#radar .lab { font: 600 14px var(--body); fill: var(--ink); }
-#radar .val { font: 700 16px var(--body); fill: var(--ink); }
+/* ---- forecast ---- */
 .key { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 6px 0 0; }
 .legend { text-align: center; font-size: .9688rem; }
 .legend span + span.key { margin-left: 18px; }
-#moodtext { max-width: 36em; display: grid; gap: 14px; }
-#moodtext .lead { font-size: 1.3125rem; line-height: 1.4; font-weight: 600; }
-@media (min-width: 860px) { .today { grid-template-columns: 1fr 1fr; gap: 48px; } }
 .forecast-head { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
 .watch { display: grid; gap: 10px; margin: 18px 0 22px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .watch button { text-align: left; background: transparent; border: 0; border-top: var(--line); padding: 10px 0 6px; line-height: 1.35; }
@@ -220,6 +231,39 @@ thead th { border: 0; }
 
 html:has(dialog[open]) { overflow: hidden; }
 
+/* ---- what's going wrong: a side panel, or a bottom sheet on phones ---- */
+#wrong { width: min(420px, 100vw); }
+#wrong::backdrop { background: transparent; }
+#wrong[open] { animation: slide .25s; }
+@keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+.wrong-body { padding: 16px 20px 20px; }
+.wrong-body h3 { font: 700 1.0625rem/1.3 var(--body); margin: 18px 0 8px; }
+.wrong-body #troubles h3:first-child { margin-top: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 42px; border: var(--line); border-radius: 999px; background: #fff6d8; padding: 4px 14px; font-weight: 600; line-height: 1.2; }
+.chip[aria-pressed=true] { background: var(--peacock); color: var(--butter); }
+.wrong-foot { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 20px; background: var(--butter); border-top: var(--line); }
+.wrong-foot .seg { display: inline-flex; } .wrong-foot .seg button { padding: 6px 16px; }
+#wrong h2 { font-size: 1.4375rem; } #wrong .chart-bar { padding: 10px 20px; }
+#wrong[open] { display: flex; flex-direction: column; } .wrong-body { flex: 1 0 auto; }
+#wrong-clear:disabled { opacity: .4; cursor: default; }
+@media (max-width: 899px) {
+  #wrong { width: 100%; height: auto; max-height: 64svh; margin: auto 0 0; border-left: 0; border-top: var(--line); border-radius: 20px 20px 0 0; }
+  @keyframes slide { from { transform: translateY(60px); opacity: 0; } }
+  .wrong-body { padding: 10px 16px 16px; } .wrong-foot { padding: 8px 16px; } .wrong-body h3 { margin: 12px 0 6px; }
+  #wrong .chart-bar { padding: 7px 16px; } #wrong h2 { font-size: 1.3125rem; } #wrong .chart-bar .btn { padding: 6px 18px; }
+  .chips { gap: 6px; } .chip { min-height: 40px; padding: 3px 11px; font-size: .9375rem; }
+}
+
+/* ---- splash: a plain zodiac wheel on the colour of the sky outside ---- */
+.splash { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 26px; padding: 24px; background: var(--outside, var(--butter)); color: var(--outside-ink, var(--ink)); text-align: center; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+.loading .splash { opacity: 1; visibility: visible; transition: none; }
+.splash svg { width: min(56vw, 240px); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: turn 24s linear infinite; }
+.splash p { font: 400 1.75rem/1.15 var(--display); max-width: 14em; }
+@keyframes turn { to { transform: rotate(-360deg); } }
+html.loading { overflow: hidden; background: var(--outside, var(--butter)); }
+.loading .poster { transition: none; }
+
 /* ---- small screens: the planet map sits directly under its buttons, words after it ---- */
 @media (max-width: 899px) {
   .skygrid { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
@@ -230,15 +274,15 @@ html:has(dialog[open]) { overflow: hidden; }
   .skycaption { min-height: 0; }
 }
 @media (max-width: 480px) {
-  .top { display: block; position: relative; } .brand { line-height: 44px; margin: -6px 0 6px; }
-  #now { position: absolute; right: 16px; top: 10px; }
-  .verdict-actions { order: 2; margin: -8px 0 28px; position: relative; z-index: 2; } /* after the ladder, so its first rung is on the first screen */
+  .top { flex-wrap: nowrap; gap: 8px; padding-top: 10px; position: relative; } .brand { font-size: 1.1875rem; white-space: nowrap; }
+  .when { flex: 1; min-width: 0; gap: 4px; justify-content: flex-end; } .when label { position: relative; flex: none; } .when button { min-width: 42px; padding: 0; } #now { padding: 0 14px; }
+  .datetext { display: block; height: 44px; padding: 0 8px; border: var(--line); border-radius: 999px; background: var(--butter); color: var(--ink); font-weight: 600; line-height: 39px; white-space: nowrap; }
+  .when label input { position: absolute; inset: 0; opacity: 0; } .when label:focus-within .datetext { outline: 3px solid var(--text); outline-offset: 2px; }
+  #now { position: absolute; left: 16px; top: 10px; } .top:has(#now:not([style*=hidden])) .brand { visibility: hidden; } /* Today takes the name's place */
   .ladder { padding-bottom: 40px; } .ladder::before, .ladder::after { bottom: 24px; border-radius: 9px; }
-  .said { margin-bottom: -4px; }
   .zoom { left: 0; display: flex; justify-content: space-between; pointer-events: none; } .zoom button { pointer-events: auto; }
   .scrub { flex-wrap: wrap; } .scrub output { order: -1; width: 100%; text-align: center; font-weight: 600; }
   .wrx { display: none; }
-  .when button { padding: 0 12px; } .when input { padding: 0 12px; }
   .seg { display: flex; } .seg button { flex: 1; padding: 6px 4px; }
   .skytext .seg { align-self: stretch; }
   .planets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
@@ -247,8 +291,13 @@ html:has(dialog[open]) { overflow: hidden; }
   .forecast-head .seg { width: 100%; }
   .readout { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
   .readout .vals { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 6px; white-space: nowrap; font-size: .875rem; }
-  #radar { margin: 0 -10px; } #radar .lab { font-size: 18px; } #radar .val { font-size: 19px; }
   .wheel { width: calc(100% + 28px); margin: 8px -14px; } .wheel text { font-size: 16px; }
   .scrub { gap: 10px; } .scrub .btn { min-width: 80px; padding: 9px 12px; } 
 }
-@media (max-width: 360px) { .seg button { font-size: .8125rem; } .verdict-actions .btn { padding: 8px 10px; font-size: .9375rem; } }
+@media (max-width: 480px) and (max-height: 650px) { /* short phones */
+  .glance { --rest: 462px; gap: 4px; } .lineup { height: clamp(100px, 100svh - var(--rest), 200px); } .feel { height: 226px; }
+  h1 { font-size: 2rem; } .excuse { font-size: 1rem; margin-top: 4px; }
+}
+@media (max-width: 385px) { .brand { font-size: 1.0625rem; } .mug .tag { font-size: .75rem; padding: 1px 5px; } }
+@media (max-width: 360px) { .brand { visibility: hidden; } .sure { font-size: .8125rem; white-space: nowrap; } .claim { font-size: .875rem; } .datetext { padding: 0 8px; font-size: .9375rem; } .spike { font-size: .8125rem; } .spike.high { font-size: .875rem; }
+  .seg button { font-size: .8125rem; } .verdict-actions .btn { padding: 8px 10px; font-size: .9375rem; } }

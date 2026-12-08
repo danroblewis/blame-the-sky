@@ -1,4 +1,4 @@
-// The mood radar and the forecast timeline.
+// The forecast timeline.
 import { DAY, QUARTERS, SIGNS } from './astro.js';
 import { MOODS } from './lore.js';
 import { GLYPH, moonShade } from './glyphs.js';
@@ -6,33 +6,6 @@ import { forecast, causesAt } from './causes.js';
 import * as F from './fmt.js';
 
 const INK = '#3b0a1e', RANI = '#c4144f', PEACOCK = '#0a5c5f';
-
-export function drawRadar(el, v, typical, dayName) {
-  const R = 138, pt = (i, r) => { const a = (i / v.length) * 2 * Math.PI; return [r * Math.sin(a), -r * Math.cos(a)]; };
-  const poly = (vals) => vals.map((x, i) => pt(i, (x / 100) * R).map((n) => n.toFixed(1)).join(',')).join(' ');
-  const rings = [25, 50, 75, 100].map((x) => `<polygon points="${poly(v.map(() => x))}" fill="none" stroke="${INK}" stroke-opacity="${x === 100 ? 0.6 : 0.2}"/>`).join('');
-  const spokes = v.map((_, i) => { const [x, y] = pt(i, R); return `<line x2="${x}" y2="${y}" stroke="${INK}" stroke-opacity=".2"/>`; }).join('');
-  const labels = MOODS.map((m, i) => {
-    const [x, y] = pt(i, R + 16), anchor = Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end';
-    const dy = i === 0 ? -20 : i === 4 ? 8 : -6;
-    return `<text class="lab" x="${x}" y="${y + dy}" text-anchor="${anchor}">${m.name}</text><text class="val" x="${x}" y="${y + dy + 20}" text-anchor="${anchor}">${Math.round(v[i])}</text>`;
-  }).join('');
-  const dots = v.map((x, i) => { const [a, b] = pt(i, (x / 100) * R); return `<circle cx="${a}" cy="${b}" r="4.5" fill="${RANI}" stroke="#ffe9a8" stroke-width="2"/>`; }).join('');
-  el.innerHTML = `<svg viewBox="-236 -188 472 380" role="img" aria-label="${dayName}, out of 100: ${MOODS.map((m, i) => `${m.name} ${Math.round(v[i])}, usually ${Math.round(typical[i])}`).join('; ')}">
-    ${rings}${spokes}<polygon points="${poly(v)}" fill="#f27397" fill-opacity=".6" stroke="${RANI}" stroke-width="2.5" stroke-linejoin="round"/>
-    <polygon points="${poly(typical)}" fill="none" stroke="${PEACOCK}" stroke-width="2.5" stroke-linejoin="round"/>${dots}${labels}</svg>
-    <p class="legend"><span class="key" style="color:${RANI}"></span><span>${dayName}</span><span class="key" style="color:${PEACOCK}"></span><span>A typical day this year</span></p>`;
-}
-
-export function moodText(v, typical, lead) {
-  const order = v.map((x, i) => ({ i, x, d: x - typical[i] })).sort((a, b) => b.x - a.x);
-  const total = v.reduce((a, b) => a + b, 0) / v.length, usual = typical.reduce((a, b) => a + b, 0) / v.length;
-  const overall = total > usual + 12 ? 'Rougher than usual out there.' : total > usual + 4 ? 'A bit rougher than usual.' : total < usual - 10 ? 'Calmer than usual.' : 'About as strange as usual.';
-  const size = (d) => (d > 20 ? 'far above normal' : d > 8 ? 'above normal' : d < -8 ? 'below normal' : 'about normal');
-  const rows = order.slice(0, 3).map((o) => `<p><strong>${MOODS[o.i].name} ${MOODS[o.i].key === 'M' ? 'are' : 'is'} ${size(o.d)}.</strong> Expect a day when ${MOODS[o.i].high}.</p>`).join('');
-  const low = order.at(-1);
-  return `<p class="lead">${overall} ${lead}</p>${rows}<p><strong>${MOODS[low.i].name} ${MOODS[low.i].key === 'M' ? 'are' : 'is'} the lowest of the eight</strong>, so don’t expect that to explain much.</p>`;
-}
 
 const RANGES = { month: [-3, 30, 0.25], season: [-7, 90, 0.5], year: [-14, 365, 1] };
 
@@ -112,7 +85,7 @@ export class Timeline {
     const bottom = y;
     const grid = axis.map(([t, f]) => `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${bottom}" stroke="${INK}" stroke-opacity=".14"/><text class="axis" x="${Math.max(G + 16, Math.min(W - 24, x(t)))}" y="14" text-anchor="middle">${f(t)}</text>`).join('');
     this.el.innerHTML = `<svg height="${bottom + 4}" viewBox="0 0 ${W} ${bottom + 4}" tabindex="0" role="slider" aria-label="Forecast day" aria-valuemin="0" aria-valuemax="${data.length - 1}">${grid}<line class="today-line" x1="${x(this.t)}" x2="${x(this.t)}" y1="${top}" y2="${bottom}" stroke="${INK}" stroke-width="1.5"/><line class="cursor" y1="${top}" y2="${bottom}" stroke="${RANI}" stroke-width="2"/>${p.join('')}</svg>
-      <p class="legend" style="text-align:left;margin-top:8px">Pink bars are retrogrades.${hasEclipse ? ' A ringed Moon is an eclipse.' : ''} Red dots mark each row’s worst moment. All eight rows run from 0 to 100.</p>`;
+      <p class="legend" style="text-align:left;margin-top:8px">Pink bars are retrogrades.${hasEclipse ? ' A ringed Moon is an eclipse.' : ''} Red dots mark each row’s worst moment. Every row runs from 0 to 100.</p>`;
     const svg = this.svg = this.el.firstElementChild;
     const at = (e) => { const r = svg.getBoundingClientRect(); return from + ((e.clientX - r.left - G) / (W - G - 2)) * (to - from); };
     svg.onpointermove = (e) => this.point(at(e));

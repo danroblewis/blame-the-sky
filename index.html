@@ -1,19 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blame the Sky</title>
 <meta name="description" content="Something feels off today. Find out which planet did it, and how sure we are.">
-<meta name="theme-color" content="#f6b62c">
+<meta name="theme-color" content="#ffe9a8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="js/astro.js">
+<link rel="modulepreload" href="js/causes.js">
+<link rel="modulepreload" href="js/chart.js">
+<link rel="modulepreload" href="js/chiron-data.js">
+<link rel="modulepreload" href="js/faces.js">
+<link rel="modulepreload" href="js/fmt.js">
+<link rel="modulepreload" href="js/glance.js">
+<link rel="modulepreload" href="js/glyphs.js">
+<link rel="modulepreload" href="js/lore.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/themes.js">
+<link rel="modulepreload" href="js/weather.js">
+<noscript><style>.splash { display: none; } html.loading { overflow: auto; }</style></noscript>
+<script>
+// Colour the splash like the sky outside right now, before anything is painted.
+(() => {
+  const now = new Date(), year = now.getFullYear(), rad = Math.PI / 180;
+  // Where: a location shared earlier, or a guess from the time zone (summer time in January means the southern half).
+  let place;
+  try { place = JSON.parse(localStorage.getItem("place")); } catch {}
+  if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) {
+    const jan = new Date(year, 0, 1).getTimezoneOffset(), jul = new Date(year, 6, 1).getTimezoneOffset();
+    place = { lat: jan > jul ? 40 : jan < jul ? -35 : 15, lon: -Math.max(jan, jul) / 4 };
+  }
+  // How high the Sun is, in degrees (Astronomical Almanac low-precision formula).
+  const d = now / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * rad;
+  const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = 23.437 * rad;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l));
+  const hour = (280.46062 + 360.98564737 * d + place.lon) * rad - ra, lat = place.lat * rad;
+  const sun = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(hour)) / rad;
+  // Night, the three twilights, golden hour, day.
+  const sky = [[-18, 21, 22, 51], [-11, 42, 43, 94], [-6, 104, 74, 128], [-1, 226, 138, 116], [5, 246, 190, 140], [14, 243, 224, 186], [32, 205, 230, 238], [65, 225, 241, 245]];
+  const i = Math.max(1, sky.findIndex((s) => s[0] > sun)), a = sun >= 65 ? sky[7] : sky[i - 1], b = sun >= 65 ? sky[7] : sky[i];
+  const k = a === b ? 0 : Math.max(0, (sun - a[0]) / (b[0] - a[0])), rgb = [1, 2, 3].map((c) => Math.round(a[c] + (b[c] - a[c]) * k));
+  const light = rgb.reduce((s, c, n) => s + [0.2126, 0.7152, 0.0722][n] * (c / 255) ** 2.2, 0);
+  const root = document.documentElement, color = `rgb(${rgb})`;
+  root.style.setProperty("--outside", color);
+  root.style.setProperty("--outside-ink", light > 0.19 ? "#3b0a1e" : "#ffe9a8");
+  root.dataset.sun = sun.toFixed(1);
+  document.querySelector("meta[name=theme-color]").content = color;
+})();
+// If anything fails before the first reading appears, say so instead of spinning forever.
+for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if (document.documentElement.classList.contains("loading")) document.getElementById("splash-text").textContent = "The sky didn’t answer. Reload the page to try again."; }, true);
+</script>
 <script src="vendor/astronomy.browser.min.js" defer></script>
 <script src="js/main.js" type="module"></script>
 </head>
 <body>
-<a class="skip" href="#ladder">Skip to the ladder</a>
+<div class="splash" id="splash" role="status">
+  <svg viewBox="-150 -150 300 300" aria-hidden="true"><circle r="146"/><circle r="100"/><g transform="rotate(0)"><path d="M0 -100V-146"/><path d="M4.5 9.5C4 6 6 4 8 4s4 3 4 8v9M19.5 9.5C20 6 18 4 16 4s-4 3-4 8" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-30)"><path d="M0 -100V-146"/><path d="M6.2 15a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0M4.5 3c1 4 3.5 6.2 7.5 6.2S18.5 7 19.5 3" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-60)"><path d="M0 -100V-146"/><path d="M4.5 3.5c4.5 2.6 10.5 2.6 15 0M4.5 20.5c4.5-2.6 10.5-2.6 15 0M9 5.2v13.6M15 5.2v13.6" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-90)"><path d="M0 -100V-146"/><path d="M4.4 9.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0M14.4 14.4a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0M4.5 8.8C6 4.5 14 3.5 20 7M19.5 15.2C18 19.5 10 20.5 4 17" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-120)"><path d="M0 -100V-146"/><path d="M4.2 14.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M9.2 12.8C5.5 7 8 3 12.3 3s6.5 3.5 4.5 8.5-2.5 9.5 1 9.5c1.5 0 2.2-1 2.2-2.2" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-150)"><path d="M0 -100V-146"/><path d="M3 5c1.5 0 2.3 1 2.3 2.5V17M5.3 8c.7-2.8 4.5-3.5 4.5 0v9M9.8 8c.7-2.8 4.5-3.5 4.5 0v8.5c0 2.5 2 4 4.7 4.5M14.3 10c1.8-2.8 5.7-1.5 5.2 2-.5 3.3-3.5 6.5-7.5 8.8" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-180)"><path d="M0 -100V-146"/><path d="M4 20h16M4 15.5h5.2C5.5 12 7 5.5 12 5.5s6.5 6.5 2.8 10H20" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-210)"><path d="M0 -100V-146"/><path d="M3 5c1.5 0 2.3 1 2.3 2.5V17M5.3 8c.7-2.8 4.5-3.5 4.5 0v9M9.8 8c.7-2.8 4.5-3.5 4.5 0v8.5c0 2.2 2 3 5.7 2.5M17.5 16l3 3-3 2.8" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-240)"><path d="M0 -100V-146"/><path d="M4.5 19.5l15-15M11 4.5h8.5V13M7 10.5l6.5 6.5" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-270)"><path d="M0 -100V-146"/><path d="M3 5c2.3 0 3.5 2 3.5 5v6M6.5 10c0-3.2 1.8-5 3.7-5s3.3 1.8 3.3 5v6c0 3.2-1.5 5-4 5M13.5 15a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-300)"><path d="M0 -100V-146"/><path d="M3 10.5l4-3.5 3 3.5L14 7l3 3.5L21 7M3 17l4-3.5 3 3.5 4-3.5 3 3.5 4-3.5" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g><g transform="rotate(-330)"><path d="M0 -100V-146"/><path d="M5.5 3c4.5 5 4.5 13 0 18M18.5 3c-4.5 5-4.5 13 0 18M4.5 12h15" transform="rotate(-15) translate(-13 -136) scale(1.08)"/></g></svg>
+  <p id="splash-text">Asking the sky…</p>
+</div>
+<a class="skip" href="#climb-h">Skip to the evidence</a>
 
 <div class="poster">
   <div id="backdrop" class="backdrop"></div>
@@ -21,47 +69,51 @@
     <p class="brand">Blame the Sky</p>
     <div class="when" role="group" aria-label="Day being read">
       <button type="button" id="prev" aria-label="Previous day">‹</button>
-      <label><span class="vh">Pick a day</span><input type="date" id="date"></label>
+      <label><span class="vh">Pick a day</span><span id="datetext" class="datetext" aria-hidden="true"></span><input type="date" id="date"></label>
       <button type="button" id="next" aria-label="Next day">›</button>
       <button type="button" id="now">Today</button>
     </div>
   </header>
 
-  <main class="hero">
-    <div class="verdict">
-      <div id="said" class="said">
-        <h1 id="headline">Asking the sky…</h1>
-        <p id="excuse" class="excuse"></p>
+  <main>
+    <div class="glance">
+      <div class="verdict">
+        <div id="said" class="said">
+          <h1 id="headline"></h1>
+          <p id="excuse" class="excuse"></p>
+          <p id="sure" class="sure"></p>
+        </div>
+        <div class="verdict-actions">
+          <button type="button" class="btn" id="copy">Copy this excuse</button>
+          <button type="button" class="btn plain" data-open-chart>Open the full chart</button>
+        </div>
       </div>
-      <div class="verdict-actions">
-        <button type="button" class="btn" id="copy">Copy this excuse</button>
-        <button type="button" class="btn plain" data-open-chart>Open the full chart</button>
-      </div>
-      <fieldset class="symptoms">
-        <legend>What feels off?</legend>
-        <div id="symptoms"></div>
-      </fieldset>
+      <div id="lineup" class="lineup" role="group" aria-label="Suspects. Bigger means more to blame."></div>
+      <section class="feel" aria-label="How today feels">
+        <p id="claim" class="claim"></p>
+        <div id="radar" class="radar" role="group" aria-label="Moods and events. Press any that are bothering you."></div>
+        <div class="feelfoot">
+          <span class="usualkey">Average day</span>
+          <button type="button" class="btn" id="wrong-open">What’s going wrong?<span id="wrong-count" class="count" hidden></span></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="evidence">
       <section class="suspects" aria-labelledby="suspects-h">
         <h2 id="suspects-h">The usual suspects</h2>
         <dl id="suspects"></dl>
       </section>
+      <section class="climb" aria-labelledby="climb-h">
+        <h2 id="climb-h">The evidence</h2>
+        <ol id="ladder" class="ladder"></ol>
+      </section>
     </div>
-
-    <section class="climb" aria-label="What to blame, most likely first">
-      <div id="moon" class="moon"></div>
-      <ol id="ladder" class="ladder"></ol>
-    </section>
   </main>
 </div>
 
-<section class="weather" aria-labelledby="weather-h">
+<section class="weather" aria-labelledby="forecast-h">
   <div class="wrap">
-    <h2 id="weather-h">How people are today</h2>
-    <div class="today">
-      <div id="radar"></div>
-      <div id="moodtext"></div>
-    </div>
-
     <div class="forecast-head">
       <h2 id="forecast-h">The weather ahead</h2>
       <div class="seg" id="range" role="group" aria-label="Forecast length">
@@ -105,6 +157,23 @@
     <p><strong>The positions are real.</strong> They’re computed in your browser and match NASA JPL’s to within half an arcminute. <strong>The meanings are tradition.</strong> Confidence is how strongly astrologers would point at a thing, based on how exact it is and how well it fits what you picked. It isn’t evidence. If something keeps feeling wrong after the sky clears, it’s worth asking the person.</p>
   </div>
 </footer>
+
+<dialog id="wrong" aria-labelledby="wrong-h">
+  <div class="chart-bar">
+    <h2 id="wrong-h">What’s going wrong?</h2>
+    <button type="button" class="btn" id="wrong-close">Done</button>
+  </div>
+  <div class="wrong-body">
+    <div id="troubles"></div>
+  </div>
+  <div class="wrong-foot">
+    <button type="button" class="btn plain" id="wrong-clear">Clear all</button>
+    <div class="seg" id="look" role="group" aria-label="Show the suspects as">
+      <button type="button" data-look="faces">Faces</button>
+      <button type="button" data-look="symbols">Symbols</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="chart" aria-labelledby="chart-h">
   <div class="chart-bar">
