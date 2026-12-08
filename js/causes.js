@@ -1,6 +1,6 @@
 // Turns the sky at a given moment into a ranked list of things to blame, and into a mood vector.
 import * as S from './astro.js';
-import { MOODS, RETRO, PAIRS, MOON_PAIRS, PHASES, SIGN, TROUBLES, effects } from './lore.js';
+import { MOODS, RETRO, PAIRS, MOON_PAIRS, PHASES, SIGN, HOUSES, TROUBLES, effects, houseOf } from './lore.js';
 import { L } from './i18n.js';
 import { num } from './fmt.js';
 const { DAY } = S, say = L.causes;
@@ -18,17 +18,25 @@ export function makeContext(from, to) {
   return { from, to, retro, quarters: S.quarters(a, b), eclipses: S.eclipses(a, b) };
 }
 
-// Each cause: id, body (for its medal), culprit (who the headline blames), conf 0..1, fx (mood vector), text().
-export function causesAt(t, ctx, { detail = false } = {}) {
+// The same cause as it lands on someone with the Sun in sign `me`.
+const ruledBy = (me, c) => c.body === SIGN[me].ruler || c.body2 === SIGN[me].ruler;
+function personal(c, me) {
+  const h = HOUSES[houseOf(c.at, me) - 1];
+  return { ...c, conf: Math.min(0.97, c.conf * h.weight * (ruledBy(me, c) ? 1.12 : 1)), fx: c.fx.map((v, i) => 0.8 * v + 0.35 * h.fx[i]) };
+}
+
+// Each cause: id, body (for its medal), culprit (who the headline blames), at (the sign it happens in), conf 0..1, fx (mood vector), text().
+// me: the reader's sign, or null for everyone.
+export function causesAt(t, ctx, { detail = false, me = null } = {}) {
   const out = [];
-  const add = (c) => { if (Math.abs(c.conf) > 0.02) out.push({ ...c, fx: fx(c.fx) }); };
+  const add = (c) => { if (Math.abs(c.conf) > 0.02) out.push({ at: S.signOf(S.lon(c.body, t)), ...c, fx: fx(c.fx) }); };
 
   // Eclipses
   for (const e of ctx.eclipses) {
     const dt = (t - e.t) / DAY, big = e.kind === 'total' || e.kind === 'annular' ? 1 : e.kind === 'partial' ? 0.95 : 0.88;
     const conf = 0.97 * big * Math.max(bell(dt, 4), 0.6 * bell(dt, 13));
     if (conf > 0.1) add({
-      id: 'eclipse' + e.t, kind: 'eclipse', body: e.type === 'lunar' ? 'Moon' : 'Sun', culprit: { who: 'eclipse' }, conf, fx: 'V10 X7 S5 F5 L4 M3 U8 E9',
+      id: 'eclipse' + e.t, kind: 'eclipse', body: e.type === 'lunar' ? 'Moon' : 'Sun', at: e.sign, culprit: { who: 'eclipse' }, conf, fx: 'V10 X7 S5 F5 L4 M3 U8 E9',
       start: e.t - 12 * DAY, peak: e.t, end: e.t + 12 * DAY,
       text: () => say.eclipse({ e, when: dt < -1.5 ? -1 : dt > 1.5 ? 1 : 0 }),
     });
@@ -42,7 +50,7 @@ export function causesAt(t, ctx, { detail = false } = {}) {
     const conf = Math.min(0.97, P.w * (0.12 + 0.88 * bell(dt, width)) * (superMoon ? 1.04 : 1));
     const eclipsed = ctx.eclipses.some((e) => Math.abs(e.t - q.t) < DAY);
     add({
-      id: 'phase', kind: 'moon', body: 'Moon', culprit: { who: q.quarter === 0 ? 'newmoon' : q.quarter === 2 ? 'fullmoon' : 'Moon' }, conf: eclipsed ? conf * 0.8 : conf, fx: P.fx,
+      id: 'phase', kind: 'moon', body: 'Moon', at: q.sign, culprit: { who: q.quarter === 0 ? 'newmoon' : q.quarter === 2 ? 'fullmoon' : 'Moon' }, conf: eclipsed ? conf * 0.8 : conf, fx: P.fx,
       start: q.t - width * DAY, peak: q.t, end: q.t + width * DAY,
       text: () => say.phase({
         quarter: q.quarter, sign: q.sign, when: Math.abs(dt) < 0.5 ? 'exact' : Math.abs(dt) > width ? 'far' : dt < 0 ? 'before' : 'after',
@@ -113,14 +121,14 @@ export function causesAt(t, ctx, { detail = false } = {}) {
   // Four or more planets crowded into one sign
   const crowd = new Array(12).fill(0).map(() => []);
   for (const b of S.TEN) crowd[S.signOf(S.lon(b, t))].push(b);
-  crowd.forEach((list, s) => { if (list.length >= 4) add({ id: 'stellium' + s, kind: 'ingress', body: list.find((b) => b !== 'Moon'), sign: s, culprit: { who: 'sign', sign: s }, conf: 0.32 + 0.1 * (list.length - 4), fx: 'V4 ' + SIGN[s].fx.replace(/V\d+ ?/, ''), text: () => say.stellium({ planets: list, sign: s }) }); });
+  crowd.forEach((list, s) => { if (list.length >= 4) add({ id: 'stellium' + s, kind: 'ingress', body: list.find((b) => b !== 'Moon'), at: s, sign: s, culprit: { who: 'sign', sign: s }, conf: 0.32 + 0.1 * (list.length - 4), fx: 'V4 ' + SIGN[s].fx.replace(/V\d+ ?/, ''), text: () => say.stellium({ planets: list, sign: s }) }); });
 
   // Void of course is slow to find and lasts hours, so only the ladder looks for it.
   if (detail) {
     const v = S.voidOfCourse(t);
     if (v.active) add({ id: 'void', kind: 'moon', body: 'Moon', culprit: { who: 'Moon' }, conf: 0.46, fx: 'C7 F4 M5 D7', start: v.start, peak: t, end: v.end, momentary: true, text: () => say.voidMoon({ sign: ms, next: v.nextSign, by: v.by }) });
   }
-  return out;
+  return me === null ? out : out.map((c) => personal(c, me));
 }
 
 // How well a cause explains the moods someone picked: 0 (irrelevant) to 1 (perfect fit).
@@ -130,11 +138,12 @@ function fit(c, want) {
   return n ? dot / n : 0;
 }
 
-export const ladder = (t, ctx, wrong = []) => rank(causesAt(t, ctx, { detail: true }), wrong);
+export const ladder = (t, ctx, me = null) => rank(causesAt(t, ctx, { detail: true, me }), []);
 const MIXES = Object.fromEntries(TROUBLES.flatMap((g) => g.items).filter((i) => i.want).map((i) => [i.id, effects(i.want)]));
 // wrong: ids from TROUBLES, for whatever someone says is bothering them.
+const wanted = (wrong) => MOODS.map((m, i) => Math.max(0, ...wrong.map((id) => (MIXES[id] ? MIXES[id][i] : id === m.key ? 1 : 0))));
 export function rank(all, wrong) {
-  const want = MOODS.map((m, i) => Math.max(0, ...wrong.map((id) => (MIXES[id] ? MIXES[id][i] : id === m.key ? 1 : 0))));
+  const want = wanted(wrong);
   const guilty = all.filter((c) => !c.relief).map((c) => {
     const m = wrong.length ? 0.4 + 1.1 * fit(c, want) : 1;
     return { ...c, conf: Math.min(0.97, c.conf * m) };
@@ -147,18 +156,33 @@ export function rank(all, wrong) {
 
 // The mood vector: each dimension 0..100.
 const SCALE = { M: 0.95, D: 0.8, P: 0.9, U: 0.9, E: 0.8, L: 0.88, S: 0.76, F: 0.68, C: 0.76, X: 0.72, A: 0.8, V: 0.6 };
-export function mood(t, ctx) {
+export const mood = (t, ctx, me = null) => feel(causesAt(t, ctx, { me }));
+function feel(causes) {
   const raw = new Array(MOODS.length).fill(0);
-  for (const c of causesAt(t, ctx)) c.fx.forEach((v, i) => { raw[i] += v * c.conf * (c.relief ? -0.6 : 1); });
+  for (const c of causes) c.fx.forEach((v, i) => { raw[i] += v * c.conf * (c.relief ? -0.6 : 1); });
   return raw.map((r, i) => 100 * (1 - Math.exp(-Math.max(0, r) * SCALE[MOODS[i].key])));
 }
 
 // Mood for each step in a stretch of time.
-export function forecast(from, to, stepDays, ctx) {
+export function forecast(from, to, stepDays, ctx, me = null) {
   const out = [];
   for (let t = from; t <= to; t += stepDays * DAY) {
-    const v = mood(t, ctx);
+    const v = mood(t, ctx, me);
     out.push({ t, v, total: v.reduce((a, b) => a + b, 0) / v.length });
   }
   return out;
+}
+
+// The horoscope run backwards: which sign should be having the day someone describes?
+// Each sign's day is compared with the other eleven's, so what counts is the trouble that singles it out.
+// Temperament (what the sign is like on any day) counts too, for less.
+const stand = (rows) => rows[0].map((_, i) => {
+  const col = rows.map((r) => r[i]), m = col.reduce((a, b) => a + b, 0) / 12, sd = Math.sqrt(col.reduce((a, b) => a + (b - m) ** 2, 0) / 12) || 1;
+  return col.map((v) => (v - m) / sd);
+});
+const NATURE = stand(SIGN.map((s) => effects(s.fx)));
+export function guessSign(t, ctx, wrong) {
+  const sky = causesAt(t, ctx), today = stand(SIGN.map((_, me) => feel(sky.map((c) => personal(c, me))))), want = wanted(wrong);
+  const score = SIGN.map((_, me) => want.reduce((a, w, i) => a + w * (today[i][me] + 0.5 * NATURE[i][me]), 0));
+  return score.indexOf(Math.max(...score));
 }

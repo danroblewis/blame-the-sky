@@ -374,3 +374,32 @@ html.loading { overflow: hidden; background: var(--outside, var(--butter)); }
 .langs button { min-height: 44px; padding: 6px 14px; border: 2px solid transparent; border-radius: 999px; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .langs button[aria-pressed=true] { border-color: var(--butter); text-decoration: none; }
 .foot :focus-visible { outline-color: var(--butter); }
+
+/* ---- your sign: the button, the line under the verdict, the picker, and the guess in the panel ---- */
+.yours { font-weight: 600; margin-top: 2px; } .yours .glyph { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin-right: .35em; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.usualkey, #wrong-open { white-space: nowrap; }
+#sign-open { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } #sign-icon:empty { display: none; } #sign-open .glyph { width: 22px; height: 22px; display: block; }
+#signs { width: min(560px, 100vw); } .signs-body { padding: 18px 20px 28px; } .signs-body p { margin: 16px 0; max-width: 34em; }
+.zodiac { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.zodiac button { display: grid; justify-items: center; gap: 2px; padding: 12px 4px 10px; border: var(--line); border-radius: 14px; background: #fff6d8; line-height: 1.25; }
+.zodiac .glyph { width: 34px; height: 34px; } .zodiac span { font-size: .875rem; }
+.zodiac [aria-pressed=true] { background: var(--peacock); color: var(--butter); }
+@media (hover: hover) { .zodiac button:not([aria-pressed=true]):hover { background: #fff; } }
+#signs-none:disabled { opacity: .4; cursor: default; }
+.guess { position: sticky; bottom: 65px; z-index: 1; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 20px; background: var(--ink); color: var(--butter); }
+#guess-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid currentColor; border-radius: 50%; font: 400 1.25rem/1 var(--display); } #guess-icon .glyph { width: 24px; height: 24px; }
+#guess-text { flex: 1; font-weight: 600; line-height: 1.25; } #guess-buttons { display: flex; gap: 6px; }
+.guess .btn { padding: 4px 12px; background: var(--butter); color: var(--ink); border-color: var(--butter); white-space: nowrap; } .guess .btn.plain { background: transparent; color: var(--butter); }
+.guess :focus-visible { outline-color: var(--butter); }
+@media (max-width: 480px) {
+  .yours { font-size: .9375rem; margin-top: 0; } .feelfoot { gap: 8px; } .usualkey { gap: 5px; } .usualkey::before { width: 18px; }
+  #sign-open { padding: 5px 12px; font-size: .9375rem; } #sign-open.known #sign-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #wrong-open { padding: 5px 12px; } .guess { padding: 8px 12px; } .guess { gap: 8px; } .guess .btn { padding: 4px 9px; font-size: .9375rem; } #guess-text { font-size: .9375rem; }
+  .signs-body { padding: 12px 12px 24px; } .zodiac { gap: 6px; } .zodiac button { padding: 10px 0 8px; } .zodiac span { font-size: .8125rem; white-space: nowrap; letter-spacing: -.01em; }
+}
+@media (max-width: 415px) { .feelfoot { gap: 6px; font-size: .875rem; } #sign-open, #wrong-open { padding: 5px 9px; font-size: .875rem; } .count { right: -6px; top: -15px; } }
+@media (max-width: 385px) { .feelfoot { gap: 6px; font-size: .8125rem; } #sign-open, #wrong-open { padding: 5px 9px; font-size: .875rem; } .usualkey::before { width: 12px; } }
+@media (max-width: 360px) { .feelfoot { gap: 4px; font-size: .75rem; } .usualkey { gap: 3px; } #sign-open, #wrong-open { padding: 5px 6px; font-size: .75rem; } }
+@media (min-width: 900px) and (max-width: 1120px) { .feelfoot { gap: 8px; font-size: .9375rem; } #sign-open, #wrong-open { padding: 8px 11px; font-size: .9375rem; } }
+@media (max-width: 360px) { .zodiac span { font-size: .6875rem; } .zodiac strong { font-size: .9375rem; } .guess .btn { padding: 4px 7px; font-size: .8125rem; } #guess-text { font-size: .8125rem; } }

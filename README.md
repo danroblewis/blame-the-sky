@@ -6,6 +6,8 @@
 
 For days when something feels off and you can't explain it. The page works out where everything in the sky is, then says what to blame. The first screen is the whole answer: the verdict, the suspects sized by how guilty they are, and a radar of how people and events are going. Tap a spike, or open "What's going wrong?", to say what's bothering you, or tap a suspect to blame it instead.
 
+Tell it your sign and the reading becomes yours: things happening in your sign, or at a tense angle to it, look guiltier, and a line says which part of your life they land on. Or pick two troubles and let it guess your sign. It runs the day for all twelve and chooses the one that should be having yours.
+
 It's plain HTML, CSS and JavaScript. There's no build step, no server, no tracking and no requests to other sites.
 
 ## Run it
@@ -29,7 +31,7 @@ Open the published page in Safari, tap Share, then "Add to Home Screen". It open
 | File | What's in it |
 |---|---|
 | `js/lang/` | Every word on the page, one file per language. `en.js` is the original. |
-| `js/lore.js` | Weights, colours and mood effects |
+| `js/lore.js` | Weights, colours, mood effects, and what each house does (`HOUSES`) |
 | `js/causes.js` | How causes are scored, ranked and turned into the twelve moods |
 | `js/astro.js` | Positions, retrogrades, phases, eclipses, aspects |
 | `js/glance.js` | The first screen: packing the faces, drawing the radar |

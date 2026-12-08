@@ -1,6 +1,6 @@
 // The full chart: wheel, placements, aspects, with the proper vocabulary.
 import * as S from './astro.js';
-import { BODY, SIGN, dignity } from './lore.js';
+import { BODY, SIGN, dignity, houseOf } from './lore.js';
 import { L } from './i18n.js';
 import { GLYPH, glyph } from './glyphs.js';
 import { ladder } from './causes.js';
@@ -44,8 +44,8 @@ function wheel(t, place) {
   return `<svg class="wheel" viewBox="-322 -314 644 628" role="img" aria-label="${C.wheel}">${o.join('')}</svg>`;
 }
 
-export function renderChart(el, t, ctx, place, onLocate) {
-  const { guilty, relief } = ladder(t, ctx), houses = place ? S.ascendant(t, place.lat, place.lon) : null;
+export function renderChart(el, t, ctx, place, me, onLocate) {
+  const { guilty, relief } = ladder(t, ctx, me), houses = place ? S.ascendant(t, place.lat, place.lon) : null;
   const rows = ALL_BODIES.map((b) => {
     const l = S.lon(b, t), s = S.signOf(l), v = S.speed(b, t), point = b === 'North Node' || b === 'Lilith';
     return { b, l, s, v, rx: v < 0 && !point, dec: S.declination(b, t), dig: dignity(b, s), point, house: houses ? ((s - S.signOf(houses.asc) + 12) % 12) + 1 : null };
@@ -70,6 +70,8 @@ export function renderChart(el, t, ctx, place, onLocate) {
     <p>${C.retro(rx.map((r) => r.b))} ${v.active ? C.voidNow(F.rel(v.end, t)) : C.voidNext(F.rel(v.start, t), F.time(v.start), F.day(v.end), F.time(v.end))}</p>
     ${relief.length ? `<p><strong>${C.helping}</strong> ${relief[0].text().title}. ${relief[0].text().excuse}</p>` : ''}
   </section>
+
+  ${me === null ? '' : `<section><h3>${C.yours(me)}</h3><p>${C.yoursIntro(me)}</p>${rows.slice(0, 10).map((r) => `<div class="place"><span class="coin" style="background:${BODY[r.b].color}">${glyph(r.b)}</span><div><strong>${F.cap(L.houses[houseOf(r.s, me) - 1])}</strong><br>${C.inSign(r.b, r.s)}${r.rx ? `, ${C.retrograde}` : ''}</div></div>`).join('')}</section>`}
 
   <section><h3>${C.placements}</h3>${rows.map((r) => `<div class="place"><span class="coin" style="background:${BODY[r.b].color}">${glyph(r.b)}</span><div><strong>${C.inSign(r.b, r.s)}</strong>${r.rx ? ` <span class="tagrx">${C.retrograde}</span>` : ''}${r.house ? C.house(r.house) : ''}<br>${C.placement(r.b, r.s, r.house, r.dig)}</div></div>`).join('')}</section>
 

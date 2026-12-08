@@ -133,6 +133,10 @@ const eclipse = (e) => `${kinds[e.kind]} ${types[e.type]} eclipse`;
 // Who the headline blames. c.who is a body, or one of the names below.
 const culprit = (c) => ({ eclipse: 'the eclipse', newmoon: 'the new moon', fullmoon: 'the full moon', retrogrades: 'all these retrogrades', sign: signs[c.sign] }[c.who] || (c.with ? `${the(c.who)} and ${the(c.with)}` : the(c.who)));
 
+// Where a thing lands, counted from the reader's own sign. The first is for days when nothing much is going on.
+const yours = ['nothing personal today.', 'it’s in your sign. This one’s personal.', 'it’s coming for your money.', 'watch your texts and group chats.', 'it’s hitting home and family.', 'it’s messing with your love life.', 'it’s hitting your health and routine.', 'it’s between you and your partner.', 'it’s digging up debts and endings.', 'it’s after your travel plans.', 'it’s coming for your career.', 'it’s stirring up your friends.', 'it’s costing you sleep.'];
+const a = (s) => `${/^[AEIOU]/.test(signs[s]) ? 'an' : 'a'} ${signs[s]}`;
+
 export default {
   locale: 'en',
   ui: null, // the English is already in index.html
@@ -243,6 +247,11 @@ export default {
     eases: (when) => `Eases ${when}.`, easesTomorrow: 'Eases tomorrow.',
     clear: 'I checked. The sky is clear. This one might be on me.',
     excuse: (day, title, excuse, eases) => `I can’t be held responsible for ${day || 'today'}. ${title}. ${excuse} ${eases}`.trim(),
+    yourSign: 'Your sign',
+    yours,
+    iAm: (me) => `Also, I’m ${a(me)}.`,
+    guessHint: 'Pick two or more and I’ll guess your sign.', guess: (s) => `You sound like ${a(s)}.`,
+    guessRight: (s) => `${signs[s]}. Knew it.`, guessWrong: (s) => `${signs[s]}? You hide it well.`, guessKnown: (s) => `Read for ${a(s)}.`,
     copy: 'Copy this excuse', copied: 'Copied', copyPrompt: 'Copy your excuse:',
     act: 'How people act:', advice: 'What to do:', when: 'When:', fromTo: (a, b) => `${a} to ${b}.`, terms: 'In astrology terms:',
     showMore: (n) => `Show ${n} more`,
@@ -298,6 +307,7 @@ export default {
     voidNow: (end) => `The Moon is void of course until ${end}.`,
     voidNext: (start, startTime, endDay, endTime) => `The Moon next goes void of course ${start}, ${startTime} to ${endDay}, ${endTime}.`,
     helping: 'What’s helping:',
+    yours: (me) => `For ${signs[me]}`, yoursIntro: (me) => `Count from ${signs[me]} to each planet, and you get the part of your life it’s in.`,
     placements: 'Placements', retrograde: 'retrograde', inSign: (b, sign) => `${name(b)} in ${signs[sign]}`, house: (n) => `, house ${n}`,
     // dignity: domicile, exaltation, detriment, fall or null
     placement: (b, sign, house, dignity) => `${bodies[b].feel} ${ways[sign]}. ${The(b)} rules ${bodies[b].rules}${house ? `, and it’s in the house of ${houses[house - 1]}` : ''}.${dignity ? ` ${The(b)} is in ${dignity} here: ${{ domicile: 'at home and at full strength', exaltation: 'an honoured guest, on its best behaviour', detriment: 'far from home and working badly', fall: 'ignored and resentful about it' }[dignity]}.` : ''}`,

@@ -49,6 +49,16 @@ export const SIGN = [
   { el: 'water', mode: 'mutable', ruler: 'Jupiter', fx: 'C6 F5 S4 L3' },
 ];
 
+// Someone's own sign makes the sky personal. Count from it to where a thing is happening (their sign is 1) to get a house:
+// the part of life it lands on. weight: tense angles hit harder, easy ones pass by. fx: the trouble it causes there.
+export const HOUSES = [
+  [1.35, 'V7 X6'], [0.95, 'P9'], [0.78, 'C7 D4'], [1.2, 'S7 L5'], [0.76, 'L8 V2'], [1.02, 'F7 M6'],
+  [1.25, 'A8 L4'], [1.08, 'E8 P5'], [0.76, 'U7 C3'], [1.2, 'D8 X6'], [0.78, 'U4 S4 V3'], [1.08, 'F6 S5 C5'],
+].map(([weight, f]) => ({ weight, fx: effects(f) }));
+export const houseOf = (sign, me) => ((sign - me + 12) % 12) + 1;
+// The first day of each sign, as month and day. It can be a day either side, depending on the year.
+export const STARTS = [[3, 21], [4, 20], [5, 21], [6, 21], [7, 23], [8, 23], [9, 23], [10, 23], [11, 22], [12, 22], [1, 20], [2, 19]];
+
 // Traditional dignities, by sign index.
 export const DIGNITY = {
   Sun: { home: [4], exalt: 0, detriment: [10], fall: 6 },

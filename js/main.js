@@ -1,7 +1,7 @@
 import * as S from './astro.js';
 import { L, translatePage } from './i18n.js';
-import { BODY, TROUBLES } from './lore.js';
-import { makeContext, causesAt, rank, mood, forecast } from './causes.js';
+import { BODY, TROUBLES, STARTS, houseOf } from './lore.js';
+import { makeContext, causesAt, rank, mood, forecast, guessSign } from './causes.js';
 import { glyph } from './glyphs.js';
 import { themeFor, applyTheme, backdrop } from './themes.js';
 import { lineup, drawLineup, drawRadar, claim } from './glance.js';
@@ -12,9 +12,11 @@ import * as F from './fmt.js';
 
 translatePage();
 const P = L.page, $ = (id) => document.getElementById(id), { DAY } = S;
-const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, look: 'photos', picked: null, showAll: false, open: new Set(), place: null };
+const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, look: 'photos', me: null, guessed: null, picked: null, showAll: false, open: new Set(), place: null };
 const RUNGS = 3;
 try { const l = localStorage.getItem('look'); if (['faces', 'symbols'].includes(l)) state.look = l; } catch { /* storage is blocked: start with the planets */ }
+
+try { const s = localStorage.getItem('sign'); if (/^\d+$/.test(s) && +s < 12) state.me = +s; } catch { /* storage is blocked: read the sky for everyone */ }
 
 const word = (c) => P.guilt[c >= 0.85 ? 4 : c >= 0.65 ? 3 : c >= 0.45 ? 2 : c >= 0.25 ? 1 : 0];
 
@@ -55,7 +57,9 @@ function say([headline, excuse]) {
 // Tapping a face, a spike or a trouble changes the verdict. Hold room for the tallest one today's sky can
 // give, so nothing underneath ever moves.
 let heldWidth = 0;
+const mine = (house) => `${glyph(S.SIGNS[state.me])}<span class="unseen">${L.signs[state.me]}: </span>${F.cap(P.yours[house])}`; // what it means for the reader's sign
 function holdRoom() {
+  $('yours').hidden = state.me === null;
   const box = $('said'), now = [$('headline').textContent, $('excuse').textContent];
   box.style.minHeight = '';
   const all = [P.ownIt, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map(verdict)];
@@ -67,12 +71,20 @@ function holdRoom() {
   const lines = [P.onEarth, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map((c) => `${word(c.conf)}. ${eases(c)}`)];
   const deepest = Math.max(...lines.map((l) => { sure.textContent = l; return sure.getBoundingClientRect().height; }));
   sure.style.minHeight = `${Math.ceil(deepest)}px`; sure.textContent = was;
+  if (state.me !== null) {
+    const y = $('yours'), had = y.innerHTML;
+    y.style.minHeight = '';
+    const depth = Math.max(...P.yours.map((_, h) => { y.innerHTML = mine(h); return y.getBoundingClientRect().height; }));
+    y.style.minHeight = `${Math.ceil(depth)}px`; y.innerHTML = had;
+  }
   // On a phone the planets give up whatever height the words need, so it all still fits on one screen.
   const line = $('lineup');
-  line.style.height = '';
+  const feel = document.querySelector('.feel');
+  line.style.height = feel.style.height = '';
   if (innerWidth <= 480) {
-    const over = document.querySelector('.feelfoot').getBoundingClientRect().bottom + scrollY - innerHeight;
-    if (over > 0) line.style.height = `${Math.max(88, line.clientHeight - Math.ceil(over))}px`;
+    const past = () => document.querySelector('.feelfoot').getBoundingClientRect().bottom + scrollY - innerHeight, over = past();
+    if (over > 0) line.style.height = `${Math.max(Math.min(108, line.clientHeight), line.clientHeight - Math.ceil(over))}px`;
+    if (over > 0 && past() > 0) feel.style.height = `${feel.clientHeight - Math.ceil(past())}px`; // then the radar does
   }
 }
 
@@ -82,9 +94,10 @@ function renderGlance() {
   const it = items.find((i) => i.name === state.picked) || items[0], c = it.cause;
   say(it.weak ? P.ownIt : verdict(c));
   $('sure').textContent = it.weak ? P.onEarth : `${word(c.conf)}. ${eases(c)}`;
+  if (state.me !== null) $('yours').innerHTML = mine(it.weak ? 0 : houseOf(c.at, state.me));
   document.title = it.weak ? P.brand : `${P.blame(c.culprit)} | ${P.brand}`;
   const x = c.text();
-  state.excuse = it.weak ? P.clear : P.excuse(state.live ? null : F.dayLong(state.t), x.title, x.excuse, eases(c));
+  state.excuse = it.weak ? P.clear : P.excuse(state.live ? null : F.dayLong(state.t), x.title, x.excuse, eases(c)) + (state.me === null ? '' : ` ${P.iAm(state.me)}`);
   dress(c, it.weak);
   drawLineup($('lineup'), items, it.name, S.moonAngle(state.t), state.look);
   drawRadar($('radar'), state.mood, state.usual, state.wrong);
@@ -92,6 +105,7 @@ function renderGlance() {
   $('wrong-count').textContent = state.wrong.size; $('wrong-count').hidden = !state.wrong.size;
   for (const b of $('troubles').querySelectorAll('.chip')) b.setAttribute('aria-pressed', state.wrong.has(b.dataset.id));
   $('wrong-clear').disabled = !state.wrong.size;
+  renderGuess();
   aimRays();
 }
 
@@ -149,17 +163,17 @@ function render() {
   const t = state.t;
   state.ctx = makeContext(t - 5 * DAY, t + 5 * DAY); // enough for the first screen, so it appears first
   $('date').value = iso(t); $('datetext').textContent = F.cap(F.day(t)); $('now').style.visibility = state.live ? 'hidden' : ''; // keeps its space, so the header never reflows
-  state.causes = causesAt(t, state.ctx, { detail: true });
-  state.mood = mood(t, state.ctx);
+  state.causes = causesAt(t, state.ctx, { detail: true, me: state.me });
+  state.mood = mood(t, state.ctx, state.me);
   holdRoom(); renderGlance(); renderLadder(); renderSuspects();
   const mine = ++job;
   setTimeout(() => {
     if (mine !== job) return;
     const ctx = makeContext(t - 183 * DAY, t + 366 * DAY);
-    const year = forecast(t - 182 * DAY, t + 182 * DAY, 4, ctx); // the average day, for the radar
+    const year = forecast(t - 182 * DAY, t + 182 * DAY, 4, ctx, state.me); // the average day, for the radar
     state.usual = state.mood.map((_, i) => year.reduce((a, d) => a + d.v[i], 0) / year.length);
     drawRadar($('radar'), state.mood, state.usual, state.wrong);
-    weather.set(t, ctx); sky.set(t);
+    weather.set(t, ctx, state.me); sky.set(t);
   }, 30);
 }
 
@@ -189,9 +203,47 @@ const panel = $('wrong');
 $('troubles').innerHTML = TROUBLES.map((g) => `<h3>${g.title}</h3><div class="chips">${g.items.map((i) => `<button type="button" class="chip" aria-pressed="false" data-id="${i.id}">${i.label}</button>`).join('')}</div>`).join('');
 $('troubles').onclick = (e) => { const b = e.target.closest('.chip'); if (b) toggle(b.dataset.id); };
 $('wrong-clear').onclick = () => { state.wrong.clear(); reblame(); $('wrong-close').focus(); };
-$('wrong-open').onclick = () => { scrollTo(0, 0); panel.showModal(); };
+$('wrong-open').onclick = () => { scrollTo(0, 0); state.reply = null; renderGuess(); panel.showModal(); };
 $('wrong-close').onclick = () => panel.close();
 panel.onclick = (e) => { if (e.target === panel) panel.close(); };
+// Their sign: picked from the twelve, or guessed from what's going wrong.
+const signs = $('signs');
+$('zodiac').innerHTML = STARTS.map(([m, d], i) => {
+  const [m2, d2] = STARTS[(i + 1) % 12];
+  return `<button type="button" data-sign="${i}">${glyph(S.SIGNS[i])}<strong>${L.signs[i]}</strong><span>${L.weather.span(F.dayMonth(new Date(2026, m - 1, d, 12)), F.dayMonth(new Date(2026, m2 - 1, d2 - 1, 12)))}</span></button>`;
+}).join('');
+function showSign() {
+  const { me } = state;
+  $('sign-icon').innerHTML = me === null ? '' : glyph(S.SIGNS[me]); $('sign-name').textContent = me === null ? P.yourSign : L.signs[me];
+  $('sign-open').classList.toggle('known', me !== null);
+  for (const b of $('zodiac').children) b.setAttribute('aria-pressed', +b.dataset.sign === me);
+  $('signs-none').disabled = me === null;
+}
+function setSign(me) {
+  // How the last guess turned out, for the strip in the panel.
+  state.reply = me === null || state.guessed === null ? null : me === state.guessed ? 'right' : 'wrong';
+  state.me = me; state.picked = state.guessed = null;
+  try { if (me === null) localStorage.removeItem('sign'); else localStorage.setItem('sign', me); } catch { /* not remembered, still applied */ }
+  showSign(); render();
+}
+// The strip keeps its height whatever it says, so the panel never jumps.
+function renderGuess() {
+  const ready = state.me === null && state.wrong.size > 1;
+  state.guessed = ready ? guessSign(state.t, state.ctx, [...state.wrong]) : state.me === null ? null : state.guessed;
+  const s = state.me ?? state.guessed;
+  $('guess-icon').innerHTML = s === null ? '?' : glyph(S.SIGNS[s]);
+  $('guess-text').textContent = ready ? P.guess(s) : state.me === null ? P.guessHint : state.reply === 'right' ? P.guessRight(s) : state.reply === 'wrong' ? P.guessWrong(s) : P.guessKnown(s);
+  $('guess-buttons').style.visibility = ready ? '' : 'hidden';
+}
+const askSign = () => { signs.showModal(); signs.scrollTop = 0; };
+$('sign-open').onclick = askSign; $('guess-no').onclick = askSign;
+$('guess-yes').onclick = () => { setSign(state.guessed); $('wrong-close').focus(); };
+$('zodiac').onclick = (e) => { const b = e.target.closest('button'); if (b) { setSign(+b.dataset.sign); signs.close(); if (panel.open) $('wrong-close').focus(); } };
+$('signs-none').onclick = () => { setSign(null); signs.close(); };
+$('signs-close').onclick = () => signs.close();
+signs.onclick = (e) => { if (e.target === signs) signs.close(); };
+showSign();
+
 const showLook = () => { for (const b of $('look').children) b.setAttribute('aria-pressed', b.dataset.look === state.look); };
 $('look').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -223,13 +275,13 @@ navigator.permissions?.query({ name: 'geolocation' }).then((r) => {
   if (r.state === 'granted') navigator.geolocation.getCurrentPosition((p) => keepPlace({ lat: p.coords.latitude, lon: p.coords.longitude }), () => {});
 }).catch(() => {});
 
-const dlg = $('chart'), showChart = () => renderChart($('chart-body'), state.t, state.ctx, state.place, (p) => { state.place = p; keepPlace(p); showChart(); });
+const dlg = $('chart'), showChart = () => renderChart($('chart-body'), state.t, state.ctx, state.place, state.me, (p) => { state.place = p; keepPlace(p); showChart(); });
 document.querySelector('[data-open-chart]').onclick = () => { showChart(); dlg.showModal(); dlg.scrollTop = 0; };
 $('chart-close').onclick = () => dlg.close();
 dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
 
 const refit = () => { holdRoom(); renderGlance(); };
-new ResizeObserver(() => { if ($('said').clientWidth !== heldWidth) holdRoom(); renderGlance(); }).observe(document.querySelector('.glance'));
+new ResizeObserver(() => requestAnimationFrame(() => { if ($('said').clientWidth !== heldWidth) holdRoom(); renderGlance(); })).observe(document.querySelector('.glance'));
 document.fonts?.ready.then(refit); // again, for fonts that arrive late
 // Coming back to an open tab later: catch up with the sky.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.live && Date.now() - state.t > 20 * 60000) go(Date.now(), true); });

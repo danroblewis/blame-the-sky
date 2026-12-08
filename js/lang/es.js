@@ -130,6 +130,8 @@ const eclipse = (e) => `eclipse ${types[e.type]} ${kinds[e.kind]}`;
 const at = (time) => `${/^0?1\D/.test(time) ? 'a la' : 'a las'} ${time}`;
 const culprit = (c) => ({ eclipse: 'del eclipse', newmoon: 'de la luna nueva', fullmoon: 'de la luna llena', retrogrades: 'de todos estos retrógrados', sign: `de ${signs[c.sign]}` }[c.who] || of(c.who) + (c.with ? ` y ${the(c.with)}` : ''));
 
+const yours = ['hoy no es nada personal.', 'cae en tu signo. Esto es personal.', 'viene por tu dinero.', 'cuidado con tus mensajes.', 'le pega a tu casa y tu familia.', 'se mete en tu vida amorosa.', 'le pega a tu salud y tu rutina.', 'se mete entre tú y tu pareja.', 'desentierra deudas y finales.', 'viene por tus planes de viaje.', 'viene por tu carrera.', 'alborota a tus amistades.', 'te está quitando el sueño.'];
+
 export default {
   locale: 'es',
   ui: {
@@ -141,6 +143,7 @@ export default {
     'See it go backwards': 'Míralo ir hacia atrás', 'What sits in the middle': 'Qué va en el centro', 'Earth in the middle': 'La Tierra al centro', 'Sun in the middle': 'El Sol al centro', 'Planet to follow': 'Planeta a seguir', forwards: 'hacia adelante', retrograde: 'retrógrado', 'Map of the planets\' paths': 'Mapa del recorrido de los planetas', 'Zoom in': 'Acercar', 'Zoom out': 'Alejar', Play: 'Iniciar', 'Move through time': 'Moverse en el tiempo',
     'The positions are real.': 'Las posiciones son reales.', 'They’re computed in your browser and match NASA JPL’s to within half an arcminute.': 'Se calculan en tu navegador y coinciden con las del JPL de la NASA con un margen de medio minuto de arco.', 'The meanings are tradition.': 'Los significados son tradición.',
     'Confidence is how strongly astrologers would point at a thing, based on how exact it is and how well it fits what you picked. It isn’t evidence. If something keeps feeling wrong after the sky clears, it’s worth asking the person.': 'La confianza es qué tan fuerte lo señalaría un astrólogo, según qué tan exacto es y qué tanto encaja con lo que elegiste. No es una prueba científica. Si algo se sigue sintiendo mal cuando el cielo se despeje, vale la pena preguntarle a la persona.',
+    'Your sign': 'Tu signo', 'That’s me': 'Soy yo', 'Nope': 'No', 'What’s your sign?': '¿Cuál es tu signo?', 'It’s the sign the Sun was in when you were born. Born on the first or last day of one? It depends on the year and the hour. Your sign stays on this device.': 'Es el signo en el que estaba el Sol cuando naciste. ¿Naciste el primer o el último día de uno? Depende del año y de la hora. Tu signo se queda en este dispositivo.', 'No sign, just the sky': 'Sin signo, solo el cielo',
     Done: 'Listo', 'Clear all': 'Borrar', 'Show the suspects as': 'Mostrar a los sospechosos como', Planets: 'Planetas', Faces: 'Caras', Symbols: 'Símbolos', 'The full chart': 'La carta completa', Close: 'Cerrar', Language: 'Idioma',
   },
   signs, bodies, houses, cap, list,
@@ -242,6 +245,11 @@ export default {
     eases: (when) => `Se pasa ${when}.`, easesTomorrow: 'Se pasa mañana.',
     clear: 'Ya revisé. El cielo está despejado. Puede que esta sea culpa mía.',
     excuse: (day, title, excuse, eases) => `No me hago responsable de lo que pase ${day ? `el ${day}` : 'hoy'}. ${title}. ${excuse} ${eases}`.trim(),
+    yourSign: 'Tu signo',
+    yours,
+    iAm: (me) => `Además, soy ${signs[me]}.`,
+    guessHint: 'Elige dos o más y adivino tu signo.', guess: (s) => `Suenas a ${signs[s]}.`,
+    guessRight: (s) => `${signs[s]}. Lo sabía.`, guessWrong: (s) => `¿${signs[s]}? Lo disimulas bien.`, guessKnown: (s) => `Lectura para ${signs[s]}.`,
     copy: 'Copiar esta excusa', copied: 'Copiada', copyPrompt: 'Copia tu excusa:',
     act: 'Cómo actúa la gente:', advice: 'Qué hacer:', when: 'Cuándo:', fromTo: (a, b) => `desde ${a} hasta ${b}.`, terms: 'En términos astrológicos:',
     showMore: (n) => `Mostrar ${n} más`,
@@ -294,6 +302,7 @@ export default {
     voidNow: (end) => `La Luna está vacía de curso hasta ${end}.`,
     voidNext: (start, startTime, endDay, endTime) => `Próxima Luna vacía de curso: ${start.includes(startTime) ? start : `${start} ${at(startTime)}`}, hasta el ${endDay} ${at(endTime)}.`,
     helping: 'Lo que ayuda:',
+    yours: (me) => `Para ${signs[me]}`, yoursIntro: (me) => `Cuenta desde ${signs[me]} hasta cada planeta y sabrás en qué parte de tu vida está.`,
     placements: 'Posiciones', retrograde: 'retrógrado', inSign: (b, sign) => `${name(b)} en ${signs[sign]}`, house: (n) => `, casa ${n}`,
     placement: (b, sign, house, dignity) => `${bodies[b].feel} ${ways[sign]}. ${The(b)} rige ${bodies[b].rules}.${house ? ` Está en la casa ${house}: ${houses[house - 1]}.` : ''}${dignity ? ` Aquí ${the(b)} está en ${dignities[dignity][0]}: ${dignities[dignity][1]}.` : ''}`,
     aspects: 'Aspectos', orb: (orb, applying) => `, orbe ${orb}, ${applying ? 'aplicativo' : 'separativo'}`,

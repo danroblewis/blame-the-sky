@@ -113,6 +113,7 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
           <h1 id="headline"></h1>
           <p id="excuse" class="excuse"></p>
           <p id="sure" class="sure"></p>
+          <p id="yours" class="yours" hidden></p>
         </div>
         <div class="verdict-actions">
           <button type="button" class="btn" id="copy">Copy this excuse</button>
@@ -125,6 +126,7 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
         <div id="radar" class="radar" role="group" aria-label="Moods and events. Press any that are bothering you."></div>
         <div class="feelfoot">
           <span class="usualkey">Average day</span>
+          <button type="button" class="btn plain" id="sign-open"><span id="sign-icon"></span><span id="sign-name">Your sign</span></button>
           <button type="button" class="btn" id="wrong-open">What’s going wrong?<span id="wrong-count" class="count" hidden></span></button>
         </div>
       </section>
@@ -208,6 +210,7 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
   <div class="wrong-body">
     <div id="troubles"></div>
   </div>
+  <div class="guess" id="guess"><span id="guess-icon"></span><p id="guess-text" role="status"></p><div id="guess-buttons"><button type="button" class="btn" id="guess-yes">That’s me</button><button type="button" class="btn plain" id="guess-no">Nope</button></div></div>
   <div class="wrong-foot">
     <button type="button" class="btn plain" id="wrong-clear">Clear all</button>
     <div class="seg" id="look" role="group" aria-label="Show the suspects as">
@@ -215,6 +218,18 @@ for (const e of ["error", "unhandledrejection"]) addEventListener(e, () => { if 
       <button type="button" data-look="faces">Faces</button>
       <button type="button" data-look="symbols">Symbols</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="signs" aria-labelledby="signs-h">
+  <div class="chart-bar">
+    <h2 id="signs-h">What’s your sign?</h2>
+    <button type="button" class="btn" id="signs-close">Close</button>
+  </div>
+  <div class="signs-body">
+    <div class="zodiac" id="zodiac"></div>
+    <p>It’s the sign the Sun was in when you were born. Born on the first or last day of one? It depends on the year and the hour. Your sign stays on this device.</p>
+    <button type="button" class="btn plain" id="signs-none">No sign, just the sky</button>
   </div>
 </dialog>
 

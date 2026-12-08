@@ -23,7 +23,7 @@ const mean = (rows) => rows[0].map((_, i) => rows.reduce((a, r) => a + r[i], 0) 
 
 export class Weather {
   constructor({ $, onPick, limits }) {
-    Object.assign(this, { $, onPick, limits, range: 'month', shift: 0, only: null, days: new Map() });
+    Object.assign(this, { $, onPick, limits, range: 'month', shift: 0, only: null, me: null, days: new Map() });
     $('levels').innerHTML = levelKey();
     $('range').onclick = (e) => { const b = e.target.closest('button'); if (b) { this.range = b.dataset.range; this.shift = 0; this.sel = midnight(this.t); this.show(); } };
     $('back').onclick = () => this.page(-1); $('ahead').onclick = () => this.page(1);
@@ -38,7 +38,7 @@ export class Weather {
     const el = $('timeline');
     new ResizeObserver(() => { if (this.ctx && Math.abs(el.clientWidth - this.W) > 1) this.draw(); }).observe(el);
   }
-  set(t, ctx) { this.t = t; this.ctx = this.near = ctx; this.shift = 0; this.sel = midnight(t); this.show(); this.warm(); }
+  set(t, ctx, me) { if (me !== this.me) { this.me = me; this.days.clear(); } this.t = t; this.ctx = this.near = ctx; this.shift = 0; this.sel = midnight(t); this.show(); this.warm(); }
 
   // Where the stretch starts and ends. Weeks run from the day being read; the rest start with its month.
   span(shift) {
@@ -64,9 +64,9 @@ export class Weather {
   day(t) {
     let d = this.days.get(t);
     if (d) return d;
-    const z = new Date(t), at = (h) => new Date(z.getFullYear(), z.getMonth(), z.getDate(), h).getTime(), noon = at(12), next = at(24), { ctx } = this;
-    const samples = [3, 9, 15, 21].map((h) => ({ t: at(h), b: bands(mood(at(h), ctx)) })), b = mean(samples.map((s) => s.b));
-    const lead = causesAt(noon, ctx).filter((c) => !c.relief).sort((x, y) => y.conf - x.conf)[0], weak = lead.conf < 0.3;
+    const z = new Date(t), at = (h) => new Date(z.getFullYear(), z.getMonth(), z.getDate(), h).getTime(), noon = at(12), next = at(24), { ctx, me } = this;
+    const samples = [3, 9, 15, 21].map((h) => ({ t: at(h), b: bands(mood(at(h), ctx, me)) })), b = mean(samples.map((s) => s.b));
+    const lead = causesAt(noon, ctx, { me }).filter((c) => !c.relief).sort((x, y) => y.conf - x.conf)[0], weak = lead.conf < 0.3;
     const quarter = ctx.quarters.find((q) => q.t >= t && q.t < next), eclipse = quarter && ctx.eclipses.find((e) => Math.abs(e.t - quarter.t) < DAY);
     d = { t, noon, samples, b, total: b.reduce((x, y) => x + y, 0) / b.length, lead, weak, title: weak ? words.nothing : lead.text().title, quarter, eclipse,
       phase: quarter ? words.phase(quarter.quarter, eclipse) : '' };
