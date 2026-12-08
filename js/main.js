@@ -10,9 +10,9 @@ import { renderChart } from './chart.js';
 import * as F from './fmt.js';
 
 const $ = (id) => document.getElementById(id), { DAY } = S;
-const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, look: 'faces', picked: null, showAll: false, open: new Set(), place: null };
+const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, look: 'photos', picked: null, showAll: false, open: new Set(), place: null };
 const RUNGS = 3;
-try { const l = localStorage.getItem('look'); if (['symbols', 'photos'].includes(l)) state.look = l; } catch { /* storage is blocked: start with faces */ }
+try { const l = localStorage.getItem('look'); if (['faces', 'symbols'].includes(l)) state.look = l; } catch { /* storage is blocked: start with the planets */ }
 
 const word = (c) => (c >= 0.85 ? 'Caught red-handed' : c >= 0.65 ? 'Prime suspect' : c >= 0.45 ? 'Very suspicious' : c >= 0.25 ? 'Likely accomplice' : 'Seen in the area');
 

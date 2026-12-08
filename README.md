@@ -4,7 +4,7 @@
 
 **[Open it](https://danroblewis.github.io/blame-the-sky/)**
 
-For days when something feels off and you can't explain it. The page works out where everything in the sky is, then says what to blame. The first screen is the whole answer: the verdict, the suspects' faces sized by how guilty they are, and a radar of how people and events are going. Tap a spike, or open "What's going wrong?", to say what's bothering you, or tap a face to blame it instead.
+For days when something feels off and you can't explain it. The page works out where everything in the sky is, then says what to blame. The first screen is the whole answer: the verdict, the suspects sized by how guilty they are, and a radar of how people and events are going. Tap a spike, or open "What's going wrong?", to say what's bothering you, or tap a suspect to blame it instead.
 
 It's plain HTML, CSS and JavaScript. There's no build step, no server, no tracking and no requests to other sites.
 
