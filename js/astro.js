@@ -152,14 +152,14 @@ export function shadow(r) {
 }
 
 // ---- the Moon ----
-export const QUARTERS = ['new moon', 'first quarter', 'full moon', 'last quarter'];
 const sub = (b) => norm(lon('Moon', b) - lon('Sun', b));
 export const moonAngle = sub; // 0 new, 90 first quarter, 180 full
 export const moonLit = (t) => A.Illumination('Moon', new Date(t)).phase_fraction;
-export function phaseName(t) {
+// 0-3: new moon, first quarter, full moon, last quarter. 4-7: the stretches after each.
+export function phase(t) {
   const a = sub(t), near = (x) => Math.abs(wrap(a - x)) < 6.1; // within half a day of exact
-  for (let i = 0; i < 4; i++) if (near(i * 90)) return QUARTERS[i];
-  return ['waxing crescent', 'waxing gibbous', 'waning gibbous', 'waning crescent'][Math.floor(a / 90)];
+  for (let i = 0; i < 4; i++) if (near(i * 90)) return i;
+  return 4 + Math.floor(a / 90);
 }
 export function quarters(from, to) {
   const out = [];
@@ -218,11 +218,11 @@ export function voidOfCourse(t) {
 
 // ---- aspects ----
 export const ASPECTS = [
-  { name: 'conjunction', verb: 'conjunct', angle: 0, hard: true },
-  { name: 'sextile', verb: 'sextile', angle: 60, hard: false },
-  { name: 'square', verb: 'square', angle: 90, hard: true },
-  { name: 'trine', verb: 'trine', angle: 120, hard: false },
-  { name: 'opposition', verb: 'opposite', angle: 180, hard: true },
+  { angle: 0, hard: true },
+  { angle: 60, hard: false },
+  { angle: 90, hard: true },
+  { angle: 120, hard: false },
+  { angle: 180, hard: true },
 ];
 export const maxOrb = (a, b, asp) => {
   const base = a === 'Moon' || b === 'Moon' ? 6 : a === 'Sun' || b === 'Sun' ? 5 : 4;
@@ -277,5 +277,5 @@ export function ascendant(t, latitude, longitude) {
 
 export function dms(l) {
   const x = norm(l), s = signOf(x), d = x - s * 30, deg = Math.floor(d);
-  return { sign: SIGNS[s], signIndex: s, deg, min: Math.floor((d - deg) * 60) };
+  return { sign: s, deg, min: Math.floor((d - deg) * 60) };
 }

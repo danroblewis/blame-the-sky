@@ -28,7 +28,8 @@ Open the published page in Safari, tap Share, then "Add to Home Screen". It open
 
 | File | What's in it |
 |---|---|
-| `js/lore.js` | All the meanings, excuses, weights and mood effects. Start here. |
+| `js/lang/` | Every word on the page, one file per language. `en.js` is the original. |
+| `js/lore.js` | Weights, colours and mood effects |
 | `js/causes.js` | How causes are scored, ranked and turned into the twelve moods |
 | `js/astro.js` | Positions, retrogrades, phases, eclipses, aspects |
 | `js/glance.js` | The first screen: packing the faces, drawing the radar |
@@ -37,6 +38,12 @@ Open the published page in Safari, tap Share, then "Add to Home Screen". It open
 | `js/sky.js`, `js/chart.js` | Moving map, full chart |
 
 `?day=2026-12-24` in the address opens a particular day. Dates run from 1952 to 2077.
+
+## Languages
+
+English, Spanish and Brazilian Portuguese. The page uses the first of those in the browser's list of languages, or English if there isn't one. The links in the footer override that and are remembered, and `?lang=es` in the address overrides both.
+
+To add one, copy `js/lang/es.js`, translate it, then add it to `js/i18n.js`, the language script and footer in `index.html`, and the list in `sw.js`.
 
 ## Accuracy
 
@@ -48,4 +55,4 @@ How guilty something looks (its size, its place on the ladder, "prime suspect") 
 
 The planet photos in `img/` are public-domain NASA images from Wikimedia Commons, cropped and shaded: [Sun](https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg) (NASA/SDO), [Moon](https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg) (NASA/GSFC/Arizona State University), [Mercury](https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg) (NASA/JHUAPL/ASU/Carnegie Institution of Washington), [Venus](https://commons.wikimedia.org/wiki/File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608_(cropped2).jpg) (NASA/JPL-Caltech), [Earth](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) (NASA/Apollo 17), [Mars](https://commons.wikimedia.org/wiki/File:Mars_Valles_Marineris.jpeg) (NASA/USGS), [Jupiter](https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg) (NASA, ESA, A. Simon), [Saturn](https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg) (NASA/JPL/Space Science Institute), [Uranus](https://commons.wikimedia.org/wiki/File:Uranus2.jpg) (NASA/JPL-Caltech), [Neptune](https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg) (NASA) and [Pluto](https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg) (NASA/JHUAPL/SwRI/Alex Parker). The lunar eclipse is the Moon photo, tinted. The solar eclipse, the star trails and Chiron are drawn; nobody has photographed Chiron up close.
 
-Fonts: Shrikhand and Laila (SIL Open Font License).
+Fonts: Shrikhand and Laila (SIL Open Font License). Laila's acute and grave letters come swapped, so the copies here have them swapped back.

@@ -1,5 +1,6 @@
 // The moving map. Distances and angles are to scale (only the Moon is pushed outwards so you can see it).
 import { position, helio, speed, retrogrades, nextRetrograde, signOf, SIGNS, TEN, PLANETS, DAY, lon } from './astro.js';
+import { L } from './i18n.js';
 import { BODY } from './lore.js';
 import { GLYPH, glyph } from './glyphs.js';
 import * as F from './fmt.js';
@@ -40,7 +41,7 @@ export class Sky {
     c.onpointerup = c.onpointercancel = (e) => pts.delete(e.pointerId);
   }
   play() {
-    this.playing = true; this.playBtn.textContent = 'Pause';
+    this.playing = true; this.playBtn.textContent = L.sky.pause;
     if (this.offset >= 399) this.offset = -120;
     let last = performance.now();
     const tick = (now) => {
@@ -53,7 +54,7 @@ export class Sky {
     };
     requestAnimationFrame(tick);
   }
-  stop() { this.playing = false; this.playBtn.textContent = 'Play'; }
+  stop() { this.playing = false; this.playBtn.textContent = L.sky.play; }
   set(t) {
     this.stop(); this.base = t; this.offset = 0; this.trail = null;
     const rx = PLANETS.filter((p) => speed(p, t) < 0);
@@ -68,7 +69,7 @@ export class Sky {
     if (key !== this.chipKey) {
       this.chipKey = key;
       const had = this.planetsEl.contains(document.activeElement);
-      this.planetsEl.innerHTML = PLANETS.map((p) => `<button type="button" data-p="${p}" aria-pressed="${p === this.focus}">${glyph(p)}${p}${speed(p, t) < 0 ? '<span class="r" aria-label="retrograde">R</span>' : ''}</button>`).join('');
+      this.planetsEl.innerHTML = PLANETS.map((p) => `<button type="button" data-p="${p}" aria-pressed="${p === this.focus}">${glyph(p)}${BODY[p].name}${speed(p, t) < 0 ? `<span class="r" aria-label="${L.sky.retrograde}">R</span>` : ''}</button>`).join('');
       if (had) this.planetsEl.querySelector('[aria-pressed=true]').focus();
     }
     for (const b of this.centreEl.children) b.setAttribute('aria-pressed', b.dataset.centre === this.mode);
@@ -76,11 +77,8 @@ export class Sky {
   }
   describe(t) {
     const p = this.focus, r = retrogrades(p, t, t).find((x) => x.start <= t && x.end > t), inner = p === 'Mercury' || p === 'Venus';
-    const sign = SIGNS[signOf(lon(p, t))], next = r ? null : nextRetrograde(p, t);
-    let s = r ? `${p} is retrograde in ${sign} from ${F.dayYear(r.start)} to ${F.dayYear(r.end)}. ` : `${p} is moving forwards through ${sign}. It next turns retrograde on ${next ? F.dayYear(next.start) : 'a later date'}. `;
-    s += this.mode === 'earth'
-      ? 'This is the view astrology uses, with Earth standing still. The pink part of each loop is where the planet slides backwards against the signs.'
-      : `From the Sun, nothing ever reverses. ${inner ? `${p} laps Earth on the inside track` : `Earth laps ${p} on the inside track`}, and the line of sight between them swings backwards as it passes.`;
+    const sign = signOf(lon(p, t)), next = r ? null : nextRetrograde(p, t);
+    const s = `${r ? L.sky.back(p, sign, F.dayYear(r.start), F.dayYear(r.end)) : L.sky.forward(p, sign, next && F.dayYear(next.start))} ${this.mode === 'earth' ? L.sky.earth : L.sky.sun(p, inner)}`;
     if (s !== this.captionText) { this.captionText = s; this.caption.textContent = s; }
   }
   path() { // cached path of the focused planet (Earth view) or the orbits (Sun view)

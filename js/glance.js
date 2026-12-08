@@ -1,5 +1,6 @@
 // The first screen: the suspects' faces, sized by how much to blame them, and the tappable radar.
 import { MOODS, BODY } from './lore.js';
+import { L } from './i18n.js';
 import { GLYPH, moonShade } from './glyphs.js';
 import { face } from './faces.js';
 import { themeFor } from './themes.js';
@@ -8,17 +9,17 @@ import { themeFor } from './themes.js';
 export function lineup(guilty, earth, weak, max = 6) {
   const used = new Set(), out = [];
   const nameOf = (c) => themeFor(c, false, 0).name;
-  if (weak) out.push({ name: 'Earth', label: 'You', conf: earth, cause: guilty[0], weak: true });
+  if (weak) out.push({ name: 'Earth', label: L.labels.Earth, conf: earth, cause: guilty[0], weak: true });
   for (const c of guilty) {
     if (out.length >= max || c.conf < 0.1) break;
     let cause = c, name = nameOf(c);
     if (used.has(name) && c.body2 && !used.has(c.body2)) {
       name = c.body2;
-      cause = { ...c, body: c.body2, body2: c.body, culprit: c.culprit.split(' and ').reverse().join(' and ') };
+      cause = { ...c, body: c.body2, body2: c.body, culprit: { who: c.culprit.with, with: c.culprit.who } };
     }
     if (used.has(name)) continue;
     used.add(name);
-    out.push({ name, label: { Retro: 'Retrogrades' }[name] || name, conf: c.conf, cause, weak: false });
+    out.push({ name, label: L.labels[name] || L.bodies[name].name, conf: c.conf, cause, weak: false });
   }
   return out;
 }
@@ -118,7 +119,7 @@ export function drawLineup(el, items, picked, moonAngle, style) {
 export function claim(v) {
   const top = (group) => MOODS.map((m, i) => ({ ...m, v: v[i] })).filter((m) => m.group === group).sort((a, b) => b.v - a.v)[0];
   const p = top('people'), f = top('fate');
-  return `People are ${p.v < 30 ? 'mostly fine' : p.claim}, and ${f.v < 30 ? 'fate is minding its own business' : f.claim}.`;
+  return L.claim(p.v < 30 ? null : p.key, f.v < 30 ? null : f.key);
 }
 
 export function drawRadar(el, v, usual, chosen) {
@@ -131,7 +132,7 @@ export function drawRadar(el, v, usual, chosen) {
     b.textContent = m.name;
     b.classList.toggle('high', high.includes(i));
     b.setAttribute('aria-pressed', chosen.has(m.key));
-    b.setAttribute('aria-label', `${m.name}, ${Math.round(v[i])} out of 100${usual ? `, usually ${Math.round(usual[i])}` : ''}`);
+    b.setAttribute('aria-label', L.score(m.name, Math.round(v[i]), usual ? Math.round(usual[i]) : null));
   });
   // As big as the box allows once every label has its room.
   const angle = (i) => ((i + 0.5) / n) * 2 * Math.PI, gap = small ? 2 : 8;

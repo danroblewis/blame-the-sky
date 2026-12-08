@@ -1,4 +1,5 @@
 import * as S from './astro.js';
+import { L, translatePage } from './i18n.js';
 import { BODY, TROUBLES } from './lore.js';
 import { makeContext, causesAt, rank, mood, forecast } from './causes.js';
 import { glyph } from './glyphs.js';
@@ -9,27 +10,27 @@ import { Sky } from './sky.js';
 import { renderChart } from './chart.js';
 import * as F from './fmt.js';
 
-const $ = (id) => document.getElementById(id), { DAY } = S;
+translatePage();
+const P = L.page, $ = (id) => document.getElementById(id), { DAY } = S;
 const state = { t: Date.now(), live: true, wrong: new Set(), usual: null, look: 'photos', picked: null, showAll: false, open: new Set(), place: null };
 const RUNGS = 3;
 try { const l = localStorage.getItem('look'); if (['faces', 'symbols'].includes(l)) state.look = l; } catch { /* storage is blocked: start with the planets */ }
 
-const word = (c) => (c >= 0.85 ? 'Caught red-handed' : c >= 0.65 ? 'Prime suspect' : c >= 0.45 ? 'Very suspicious' : c >= 0.25 ? 'Likely accomplice' : 'Seen in the area');
+const word = (c) => P.guilt[c >= 0.85 ? 4 : c >= 0.65 ? 3 : c >= 0.45 ? 2 : c >= 0.25 ? 1 : 0];
 
 function eases(c) {
   if (!c.end) return '';
-  const d = F.daysApart(state.t, c.end);
-  return d <= 0 ? `Eases ${F.rel(c.end, state.t)}.` : d === 1 ? 'Eases tomorrow.' : `Eases ${F.rel(c.end, state.t)}.`;
+  return F.daysApart(state.t, c.end) === 1 ? P.easesTomorrow : P.eases(F.rel(c.end, state.t));
 }
 
 function rung(c, i) {
   const x = c.text(), open = state.open.has(c.id);
-  const when = c.start && c.end && !c.momentary ? `<p><strong>When:</strong> ${F.rel(c.start, state.t)} to ${F.rel(c.end, state.t)}.</p>` : '';
+  const when = c.start && c.end && !c.momentary ? `<p><strong>${P.when}</strong> ${P.fromTo(F.rel(c.start, state.t), F.rel(c.end, state.t))}</p>` : '';
   return `<li class="rung${i === 0 ? ' first' : ''}${open ? ' open' : ''}" style="--c:${c.conf.toFixed(3)}">
     <button type="button" class="plank" aria-expanded="${open}" data-id="${c.id}"><span class="fill"></span><span class="name">${x.title}</span></button>
     <span class="medal" style="background:${BODY[c.body].color}">${glyph(c.body)}${c.retro ? '<span class="rx">R</span>' : ''}</span>
     <div class="under"><p class="why">${x.excuse}</p><p class="meta">${word(c.conf)}. ${eases(c)}</p>
-      <div class="more"><p><strong>How people act:</strong> ${x.people}</p><p><strong>What to do:</strong> ${x.advice}</p>${when}<p><strong>In astrology terms:</strong> ${x.term}</p></div></div></li>`;
+      <div class="more"><p><strong>${P.act}</strong> ${x.people}</p><p><strong>${P.advice}</strong> ${x.advice}</p>${when}<p><strong>${P.terms}</strong> ${x.term}</p></div></div></li>`;
 }
 
 // Whoever is being blamed takes over the poster: colours and background.
@@ -42,8 +43,7 @@ function dress(cause, weak) {
 }
 
 const isWeak = (c) => c.conf < 0.3;
-const OWN_IT = ['You may have to own this one.', 'The sky has almost nothing on it today.'];
-const verdict = (c) => { const x = c.text(); return [`Blame ${c.culprit}.`, `${x.title}. ${x.excuse}`.replace(/^(.*?)\. It’s a full moon\. /, '$1. ')]; };
+const verdict = (c) => { const x = c.text(); return [`${P.blame(c.culprit)}.`, `${x.title}. ${x.excuse}`.replace(P.trim, '$1. ')]; };
 function say([headline, excuse]) {
   const h = $('headline');
   h.textContent = headline; $('excuse').textContent = excuse;
@@ -58,21 +58,33 @@ let heldWidth = 0;
 function holdRoom() {
   const box = $('said'), now = [$('headline').textContent, $('excuse').textContent];
   box.style.minHeight = '';
-  const all = [OWN_IT, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map(verdict)];
+  const all = [P.ownIt, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map(verdict)];
   const tallest = Math.max(...all.map((v) => { say(v); return box.getBoundingClientRect().height; }));
   box.style.minHeight = `${Math.ceil(tallest)}px`;
   say(now); heldWidth = box.clientWidth;
+  const sure = $('sure'), was = sure.textContent;
+  sure.style.minHeight = '';
+  const lines = [P.onEarth, ...state.causes.filter((c) => !c.relief && c.conf > 0.06).map((c) => `${word(c.conf)}. ${eases(c)}`)];
+  const deepest = Math.max(...lines.map((l) => { sure.textContent = l; return sure.getBoundingClientRect().height; }));
+  sure.style.minHeight = `${Math.ceil(deepest)}px`; sure.textContent = was;
+  // On a phone the planets give up whatever height the words need, so it all still fits on one screen.
+  const line = $('lineup');
+  line.style.height = '';
+  if (innerWidth <= 480) {
+    const over = document.querySelector('.feelfoot').getBoundingClientRect().bottom + scrollY - innerHeight;
+    if (over > 0) line.style.height = `${Math.max(88, line.clientHeight - Math.ceil(over))}px`;
+  }
 }
 
 // The first screen. Everything on it follows from the day, what's going wrong and the face tapped.
 function renderGlance() {
   const { guilty, earth } = rank(state.causes, [...state.wrong]), items = lineup(guilty, earth, isWeak(guilty[0]), $('lineup').clientHeight < 115 || innerWidth < 350 ? 3 : $('lineup').clientHeight < 145 ? 4 : innerWidth < 480 ? 5 : 6);
   const it = items.find((i) => i.name === state.picked) || items[0], c = it.cause;
-  say(it.weak ? OWN_IT : verdict(c));
-  $('sure').textContent = it.weak ? 'Probably something on Earth.' : `${word(c.conf)}. ${eases(c)}`;
-  document.title = it.weak ? 'Blame the Sky' : `Blame ${c.culprit} | Blame the Sky`;
+  say(it.weak ? P.ownIt : verdict(c));
+  $('sure').textContent = it.weak ? P.onEarth : `${word(c.conf)}. ${eases(c)}`;
+  document.title = it.weak ? P.brand : `${P.blame(c.culprit)} | ${P.brand}`;
   const x = c.text();
-  state.excuse = it.weak ? 'I checked. The sky is clear. This one might be on me.' : `I can’t be held responsible for ${state.live ? 'today' : F.dayLong(state.t)}. ${x.title}. ${x.excuse} ${eases(c)}`.trim();
+  state.excuse = it.weak ? P.clear : P.excuse(state.live ? null : F.dayLong(state.t), x.title, x.excuse, eases(c));
   dress(c, it.weak);
   drawLineup($('lineup'), items, it.name, S.moonAngle(state.t), state.look);
   drawRadar($('radar'), state.mood, state.usual, state.wrong);
@@ -87,8 +99,8 @@ function renderLadder() {
   const { guilty, earth } = rank(state.causes, [...state.wrong]);
   const shown = state.showAll ? guilty : guilty.slice(0, RUNGS), rest = guilty.length - shown.length;
   $('ladder').innerHTML = shown.map(rung).join('')
-    + (rest > 0 ? `<li class="climbmore"><button type="button" class="btn" id="more">Show ${rest} more</button></li>` : '')
-    + `<li class="rung earth" style="--c:${earth.toFixed(3)}"><button type="button" class="plank" aria-expanded="${state.open.has('earth')}" data-id="earth"><span class="fill"></span><span class="name">Something on Earth</span></button><span class="medal">${glyph('Earth')}</span><div class="under"><p class="why">Sleep, lunch, or a thing somebody actually said.</p><div class="more"><p>This is what’s left over if none of the top three suspects did it. Astrology rates it low. Astrology would.</p></div></div></li>`;
+    + (rest > 0 ? `<li class="climbmore"><button type="button" class="btn" id="more">${P.showMore(rest)}</button></li>` : '')
+    + `<li class="rung earth" style="--c:${earth.toFixed(3)}"><button type="button" class="plank" aria-expanded="${state.open.has('earth')}" data-id="earth"><span class="fill"></span><span class="name">${P.earth[0]}</span></button><span class="medal">${glyph('Earth')}</span><div class="under"><p class="why">${P.earth[1]}</p><div class="more"><p>${P.earth[2]}</p></div></div></li>`;
   if (state.open.has('earth')) $('ladder').lastElementChild.classList.add('open');
 }
 
@@ -107,14 +119,14 @@ function renderSuspects() {
   const t = state.t, rows = [];
   const full = state.ctx.quarters.filter((q) => q.quarter === 2), next = full.find((q) => q.t > t - 0.5 * DAY), prev = full.filter((q) => q.t <= t).at(-1);
   const dn = F.daysApart(t, next.t), dp = prev ? F.daysApart(prev.t, t) : 99;
-  rows.push(['Full moon?', Math.abs(next.t - t) < 0.5 * DAY || dn === 0 ? `Yes. It’s exact ${F.rel(next.t, t)}.` : dn <= 2 ? `Nearly. It’s ${dn === 1 ? 'tomorrow' : 'in two days'}.` : dp <= 2 ? `Just missed it. It was ${dp === 0 ? 'earlier today' : dp === 1 ? 'yesterday' : 'two days ago'}.` : `No, it’s a ${S.phaseName(t)}. The next full moon is ${F.inDays(dn)}, on ${F.day(next.t)}.`]);
+  const now = Math.abs(next.t - t) < 0.5 * DAY || dn === 0;
+  rows.push([P.fullMoon, now ? P.fullNow(F.rel(next.t, t)) : dn <= 2 ? P.fullSoon(dn) : dp <= 2 ? P.fullPast(dp) : P.fullNo(S.phase(t), dn, F.day(next.t))]);
   const on = (b) => state.ctx.retro.find((r) => r.body === b && r.start <= t && r.end > t), m = on('Mercury');
-  if (m) rows.push(['Mercury retrograde?', `Yes, until ${F.rel(m.end, t)}.`]);
-  else { const n = S.nextRetrograde('Mercury', t); rows.push(['Mercury retrograde?', `No, Mercury has an alibi. It next turns on ${F.rel(n.start, t)}.`]); }
+  rows.push([P.mercury, m ? P.mercuryYes(F.rel(m.end, t)) : P.mercuryNo(F.rel(S.nextRetrograde('Mercury', t).start, t))]);
   const others = S.PLANETS.slice(1).map(on).filter(Boolean);
-  rows.push(['Other retrogrades?', others.length ? `Yes: ${F.list(others.map((r) => `${r.body} (until ${F.rel(r.end, t)})`))}.` : 'None. Everything else is moving forwards.']);
+  rows.push([P.others, others.length ? P.othersYes(others.map((r) => ({ body: r.body, until: F.rel(r.end, t) }))) : P.othersNo]);
   const e = S.eclipses(t - 14 * DAY, t + 400 * DAY), near = e.find((x) => Math.abs(x.t - t) < 14 * DAY), ahead = e.find((x) => x.t > t);
-  rows.push(['Eclipse?', near ? `Yes, it’s eclipse season. ${F.cap(near.kind)} ${near.type} eclipse, ${F.rel(near.t, t)}.` : `Not until ${F.rel(ahead.t, t)}.`]);
+  rows.push([P.eclipse, near ? P.eclipseYes(near, F.rel(near.t, t)) : P.eclipseNo(F.rel(ahead.t, t))]);
   $('suspects').innerHTML = rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
 
@@ -136,7 +148,7 @@ let job = 0;
 function render() {
   const t = state.t;
   state.ctx = makeContext(t - 5 * DAY, t + 5 * DAY); // enough for the first screen, so it appears first
-  $('date').value = iso(t); $('datetext').textContent = F.day(t); $('now').style.visibility = state.live ? 'hidden' : ''; // keeps its space, so the header never reflows
+  $('date').value = iso(t); $('datetext').textContent = F.cap(F.day(t)); $('now').style.visibility = state.live ? 'hidden' : ''; // keeps its space, so the header never reflows
   state.causes = causesAt(t, state.ctx, { detail: true });
   state.mood = mood(t, state.ctx);
   holdRoom(); renderGlance(); renderLadder(); renderSuspects();
@@ -151,11 +163,13 @@ function render() {
   }, 30);
 }
 
+const forced = new URLSearchParams(location.search).get('lang'); // keep a shared ?lang= in the address
+const address = (lang = forced) => { const q = new URLSearchParams({ ...(state.live ? {} : { day: iso(state.t) }), ...(lang ? { lang } : {}) }).toString(); return location.pathname + (q && `?${q}`); };
 function go(t, live = false) {
   state.t = Math.max(LO, Math.min(HI, t)); state.live = live || iso(t) === iso(Date.now());
   if (state.live) state.t = Date.now();
   state.showAll = false; state.picked = null; state.open.clear();
-  history.replaceState(null, '', state.live ? location.pathname : `?day=${iso(state.t)}`);
+  history.replaceState(null, '', address());
   render();
 }
 const noon = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12).getTime(); };
@@ -189,9 +203,19 @@ $('lineup').onclick = (e) => { const b = e.target.closest('.mug'); if (b) { stat
 $('copy').onclick = async () => {
   const b = $('copy');
   b.style.minWidth = `${b.offsetWidth}px`; // so “Copied” doesn't pull the next button over
-  try { await navigator.clipboard.writeText(state.excuse); b.textContent = 'Copied'; } catch { prompt('Copy your excuse:', state.excuse); }
-  setTimeout(() => { b.textContent = 'Copy this excuse'; }, 1800);
+  try { await navigator.clipboard.writeText(state.excuse); b.textContent = P.copied; } catch { prompt(P.copyPrompt, state.excuse); }
+  setTimeout(() => { b.textContent = P.copy; }, 1800);
 };
+// A choice of language is remembered, and beats the browser's.
+for (const b of $('langs').children) {
+  b.setAttribute('aria-pressed', document.documentElement.lang === b.lang);
+  b.onclick = () => {
+    let kept = false;
+    try { localStorage.setItem('lang', b.dataset.lang); kept = true; } catch { /* put it in the address instead */ }
+    location.replace(address(kept ? null : b.dataset.lang));
+  };
+}
+
 // Remember roughly where we are (to about 10 km, in this browser only) so the splash matches the light outside.
 const keepPlace = (p) => { try { localStorage.setItem('place', JSON.stringify({ lat: +p.lat.toFixed(1), lon: +p.lon.toFixed(1) })); } catch { /* the splash will guess */ } };
 // Freshen it if location is already allowed. This never asks.

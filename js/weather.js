@@ -1,22 +1,23 @@
 // The weather ahead: one stretch of time, shown as a calendar and as a chart.
-import { DAY, QUARTERS, SIGNS } from './astro.js';
+import { DAY } from './astro.js';
+import { L } from './i18n.js';
 import { MOODS } from './lore.js';
 import { GLYPH, moonShade } from './glyphs.js';
 import { mood, causesAt, makeContext } from './causes.js';
 import { drawCalendar, level, levelWord, levelKey, addDays, addMonths, midnight } from './calendar.js';
 import * as F from './fmt.js';
 
-const INK = '#3b0a1e', RANI = '#c4144f';
+const words = L.weather, INK = '#3b0a1e', RANI = '#c4144f';
 // The twelve moods in pairs, because twelve colours in one stack can't be told apart. Top of the stack first.
 // The colours were checked for colour-blind separation in this order.
 const BANDS = [
-  { name: 'Tempers', keys: 'AV', color: '#c4144f', ink: '#fff' },
-  { name: 'Nerves', keys: 'XC', color: '#00939c', ink: INK },
-  { name: 'Losses', keys: 'PE', color: '#d98a00', ink: INK },
-  { name: 'Heartache', keys: 'LS', color: '#5a4fc0', ink: '#fff' },
-  { name: 'Drag', keys: 'FD', color: '#4e8f2f', ink: INK },
-  { name: 'Chaos', keys: 'MU', color: '#d65fa0', ink: INK },
-].map((b) => ({ ...b, idx: [...b.keys].map((k) => MOODS.findIndex((m) => m.key === k)) }));
+  { keys: 'AV', color: '#c4144f', ink: '#fff' },
+  { keys: 'XC', color: '#00939c', ink: INK },
+  { keys: 'PE', color: '#d98a00', ink: INK },
+  { keys: 'LS', color: '#5a4fc0', ink: '#fff' },
+  { keys: 'FD', color: '#4e8f2f', ink: INK },
+  { keys: 'MU', color: '#d65fa0', ink: INK },
+].map((b) => ({ ...b, name: words.bands[b.keys], idx: [...b.keys].map((k) => MOODS.findIndex((m) => m.key === k)) }));
 const bands = (v) => BANDS.map((b) => b.idx.reduce((a, i) => a + v[i], 0) / b.idx.length);
 const mean = (rows) => rows[0].map((_, i) => rows.reduce((a, r) => a + r[i], 0) / rows.length);
 
@@ -53,7 +54,7 @@ export class Weather {
     if (this.sel < this.from || this.sel >= this.to) { const t = midnight(this.t); this.sel = t >= this.from && t < this.to ? t : this.from; }
     const { $, range, from, to } = this, last = addDays(to, -1);
     for (const b of $('range').children) b.setAttribute('aria-pressed', b.dataset.range === range);
-    $('period').textContent = range === 'week' ? `${F.dayMonth(from)} to ${F.dayMonth(last)}` : range === 'month' ? F.monthYear(from) : `${F.monthShortYear(from)} to ${F.monthShortYear(last)}`;
+    $('period').textContent = range === 'week' ? words.span(F.dayMonth(from), F.dayMonth(last)) : range === 'month' ? F.cap(F.monthYear(from)) : words.span(F.cap(F.monthShortYear(from)), F.monthShortYear(last));
     $('back').disabled = !this.allowed(this.shift - 1); $('ahead').disabled = !this.allowed(this.shift + 1);
     this.list = []; for (let t = from; t < to; t = addDays(t, 1)) this.list.push(this.day(t));
     this.drawCal(); this.drawWatch(); this.draw();
@@ -67,8 +68,8 @@ export class Weather {
     const samples = [3, 9, 15, 21].map((h) => ({ t: at(h), b: bands(mood(at(h), ctx)) })), b = mean(samples.map((s) => s.b));
     const lead = causesAt(noon, ctx).filter((c) => !c.relief).sort((x, y) => y.conf - x.conf)[0], weak = lead.conf < 0.3;
     const quarter = ctx.quarters.find((q) => q.t >= t && q.t < next), eclipse = quarter && ctx.eclipses.find((e) => Math.abs(e.t - quarter.t) < DAY);
-    d = { t, noon, samples, b, total: b.reduce((x, y) => x + y, 0) / b.length, lead, weak, title: weak ? 'Nothing much to blame' : lead.text().title, quarter, eclipse,
-      phase: quarter ? `${F.cap(QUARTERS[quarter.quarter])}${eclipse ? `, with a ${eclipse.kind} ${eclipse.type} eclipse` : ''}` : '' };
+    d = { t, noon, samples, b, total: b.reduce((x, y) => x + y, 0) / b.length, lead, weak, title: weak ? words.nothing : lead.text().title, quarter, eclipse,
+      phase: quarter ? words.phase(quarter.quarter, eclipse) : '' };
     this.days.set(t, d);
     return d;
   }
@@ -98,8 +99,8 @@ export class Weather {
     for (const d of pool.filter((x) => level(x.total) > 1).sort((x, y) => y.total - x.total)) { if (picks.every((p) => Math.abs(p.t - d.t) > gap)) picks.push(d); if (picks.length === 3) break; }
     picks.sort((x, y) => x.t - y.t);
     const calm = pool.reduce((m, d) => (d.total < m.total ? d : m)), fmt = this.range === 'year' ? F.dayYear : F.day;
-    w.innerHTML = picks.map((d) => `<button type="button" data-t="${d.t}"><strong>${levelWord(d.total)}: ${fmt(d.t)}</strong>${d.title}. Mostly ${BANDS[d.b.indexOf(Math.max(...d.b))].name.toLowerCase()}.</button>`).join('')
-      + `<button type="button" data-t="${calm.t}"><strong>Calmest: ${fmt(calm.t)}</strong>Schedule the difficult conversation for then.</button>`;
+    w.innerHTML = picks.map((d) => `<button type="button" data-t="${d.t}"><strong>${levelWord(d.total)}: ${fmt(d.t)}</strong>${words.mostly(d.title, BANDS[d.b.indexOf(Math.max(...d.b))].name)}</button>`).join('')
+      + `<button type="button" data-t="${calm.t}"><strong>${words.calmest(fmt(calm.t))}</strong>${words.calmAdvice}</button>`;
   }
 
   draw() {
@@ -116,7 +117,7 @@ export class Weather {
     for (const q of ctx.quarters) {
       if (q.t < from || q.t >= to || (range === 'year' && (q.quarter % 2 || (W < 700 && q.quarter !== 2)))) continue;
       const s = moonShade(q.quarter * 90, R), e = ctx.eclipses.find((z) => Math.abs(z.t - q.t) < DAY);
-      p.push(`<g transform="translate(${Math.max(G + R, Math.min(W - R - 5, x(q.t)))} ${y})"><title>${F.cap(QUARTERS[q.quarter])} in ${SIGNS[q.sign]}, ${F.day(q.t)}${e ? `, with a ${e.kind} ${e.type} eclipse` : ''}</title>${e ? `<circle r="${R + 4}" fill="none" stroke="${RANI}" stroke-width="3"/>` : ''}<circle r="${R}" fill="#fffbe9" stroke="${INK}" stroke-width="1.5"/><path d="${s.d}" transform="${s.flip}" fill="${INK}"/></g>`);
+      p.push(`<g transform="translate(${Math.max(G + R, Math.min(W - R - 5, x(q.t)))} ${y})"><title>${words.phaseOn(q.quarter, q.sign, F.day(q.t), e)}</title>${e ? `<circle r="${R + 4}" fill="none" stroke="${RANI}" stroke-width="3"/>` : ''}<circle r="${R}" fill="#fffbe9" stroke="${INK}" stroke-width="1.5"/><path d="${s.d}" transform="${s.flip}" fill="${INK}"/></g>`);
     }
     y += 24;
     // Retrograde bars
@@ -125,9 +126,9 @@ export class Weather {
       if (!rs.length) continue;
       p.push(`<path class="glyph-path" d="${GLYPH[b]}" transform="translate(5 ${y - 1}) scale(.75)"/>`);
       for (const r of rs) {
-        const a = Math.max(G, x(r.start)), w = Math.max(3, Math.min(W - 2, x(r.end)) - a), name = `${b} retrograde`;
-        p.push(`<g><title>${name}, ${F.day(r.start)} to ${F.day(r.end)}</title><rect x="${a}" y="${y}" width="${w}" height="17" rx="4" fill="#f27397"/></g>`);
-        const label = w > name.length * 7.2 + 12 ? name : w > b.length * 7.8 + 12 ? b : '';
+        const a = Math.max(G, x(r.start)), w = Math.max(3, Math.min(W - 2, x(r.end)) - a), name = words.retrograde(b), bare = L.bodies[b].name;
+        p.push(`<g><title>${name}, ${words.span(F.day(r.start), F.day(r.end))}</title><rect x="${a}" y="${y}" width="${w}" height="17" rx="4" fill="#f27397"/></g>`);
+        const label = w > name.length * 7.2 + 12 ? name : w > bare.length * 7.8 + 12 ? bare : '';
         if (label) names.push(`<text class="bar" x="${a + 7}" y="${y + 13}">${label}</text>`);
       }
       y += 22;
@@ -159,7 +160,7 @@ export class Weather {
     p.push(`<line x1="${G}" x2="${W - 2}" y1="${base}" y2="${base}" stroke="${INK}" stroke-width="1.5"/>`);
     const grid = ticks.filter(([t]) => range === 'week' || x(t) < W - 40).map(([t, f, tx]) => `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${base}" stroke="${INK}" stroke-opacity=".14"/><text class="axis" x="${tx ?? x(t)}" y="14" text-anchor="${tx ? 'middle' : 'start'}">${f(t)}</text>`).join('');
     const now = Date.now(), today = now >= from && now < to ? `<line x1="${x(now)}" x2="${x(now)}" y1="${top}" y2="${base}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 4"/>` : '';
-    el.innerHTML = `<svg height="${base + 4}" viewBox="0 0 ${W} ${base + 4}" tabindex="0" role="slider" aria-label="Forecast day" aria-valuemin="1" aria-valuemax="${this.list.length}">${grid}${p.join('')}${today}<line class="cursor" y1="${top}" y2="${base}" stroke="#ffe9a8" stroke-width="5"/><line class="cursor" y1="${top}" y2="${base}" stroke="${INK}" stroke-width="2.5"/>${names.join('')}</svg>`;
+    el.innerHTML = `<svg height="${base + 4}" viewBox="0 0 ${W} ${base + 4}" tabindex="0" role="slider" aria-label="${words.day}" aria-valuemin="1" aria-valuemax="${this.list.length}">${grid}${p.join('')}${today}<line class="cursor" y1="${top}" y2="${base}" stroke="#ffe9a8" stroke-width="5"/><line class="cursor" y1="${top}" y2="${base}" stroke="${INK}" stroke-width="2.5"/>${names.join('')}</svg>`;
     const svg = this.svg = el.firstElementChild, at = (e) => { const r = svg.getBoundingClientRect(); return midnight(Math.max(from, Math.min(to - 1, from + ((e.clientX - r.left - G) / (W - G - 2)) * (to - from)))); };
     svg.onpointermove = svg.onpointerdown = (e) => { const t = at(e); if (t !== this.sel) this.select(t); };
     svg.onkeydown = (e) => {
@@ -167,7 +168,7 @@ export class Weather {
       if (k) { e.preventDefault(); this.select(Math.max(from, Math.min(addDays(to, -1), addDays(this.sel, k)))); }
       if (e.key === 'Enter') this.onPick(this.day(this.sel).noon);
     };
-    this.$('chartnote').textContent = `${only === null ? 'Taller means rougher. Tap a band to see it alone.' : `Just ${BANDS[only].name.toLowerCase()}, 0 to 100. Tap again for all.`}${range === 'year' ? ' Smoothed over a week.' : ''}`;
+    this.$('chartnote').textContent = `${only === null ? words.stacked : words.alone(BANDS[only].name)}${range === 'year' ? ` ${words.smoothed}` : ''}`;
     this.mark();
   }
 
@@ -177,12 +178,12 @@ export class Weather {
     const { $, sel } = this, d = this.day(sel);
     $('calendar').querySelector('.sel')?.classList.remove('sel');
     $('calendar').querySelector(`[data-t="${sel}"]`)?.classList.add('sel');
-    $('readout').innerHTML = `<span class="date">${F.day(sel)}</span><span class="lvl l${level(d.total)}">${levelWord(d.total)}</span><span class="what">${d.title}</span><button type="button" class="btn"${F.daysApart(this.t, sel) === 0 ? ' style="visibility:hidden"' : ''}>Read this day</button>`;
+    $('readout').innerHTML = `<span class="date">${F.cap(F.day(sel))}</span><span class="lvl l${level(d.total)}">${levelWord(d.total)}</span><span class="what">${d.title}</span><button type="button" class="btn"${F.daysApart(this.t, sel) === 0 ? ' style="visibility:hidden"' : ''}>${words.read}</button>`;
     $('readout').lastElementChild.onclick = () => this.onPick(d.noon);
     if (!this.svg) return;
     for (const c of this.svg.querySelectorAll('.cursor')) { c.setAttribute('x1', this.x(d.noon)); c.setAttribute('x2', this.x(d.noon)); }
     this.svg.setAttribute('aria-valuenow', this.list.indexOf(d) + 1);
-    this.svg.setAttribute('aria-valuetext', `${F.dayLong(sel)}: ${levelWord(d.total)}. ${d.title}.`);
+    this.svg.setAttribute('aria-valuetext', `${F.cap(F.dayLong(sel))}: ${levelWord(d.total)}. ${d.title}.`);
     const bandsEl = $('bands');
     if (!bandsEl.children.length) bandsEl.innerHTML = BANDS.map((b, i) => `<button type="button" data-i="${i}"><i style="background:${b.color}"></i><span><strong>${b.name} <b></b></strong>${F.cap(F.list(b.idx.map((k) => MOODS[k].name.toLowerCase())))}</span></button>`).join('');
     [...bandsEl.children].forEach((b, i) => { b.setAttribute('aria-pressed', this.only === i); b.querySelector('b').textContent = Math.round(d.b[i]); });
